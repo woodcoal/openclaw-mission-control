@@ -8,11 +8,30 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Settings, Save, RotateCcw, Home, FolderOpen, Link as LinkIcon,
-  HardDrive, Download, Upload, Trash2, RotateCw, ChevronDown, ChevronRight,
-  AlertTriangle, Check, Loader2, Cloud, CloudOff, Shield,
+  Settings,
+  Save,
+  RotateCcw,
+  Home,
+  FolderOpen,
+  Link as LinkIcon,
+  HardDrive,
+  Download,
+  Upload,
+  Trash2,
+  RotateCw,
+  ChevronDown,
+  ChevronRight,
+  AlertTriangle,
+  Check,
+  Loader2,
+  Cloud,
+  CloudOff,
+  Shield,
+  Globe
 } from 'lucide-react';
 import { getConfig, updateConfig, resetConfig, type MissionControlConfig } from '@/lib/config';
+import { useTranslation } from '@/hooks/useTranslation';
+import { getSupportedLanguages } from '@/i18n';
 
 // ---------------------------------------------------------------------------
 // Types for backup data
@@ -62,6 +81,7 @@ function timeAgo(dateStr: string): string {
 
 export default function SettingsPage() {
   const router = useRouter();
+  const { t, language, setLanguage, languages } = useTranslation();
   const [config, setConfig] = useState<MissionControlConfig | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -70,7 +90,11 @@ export default function SettingsPage() {
   // Backup state
   const [backups, setBackups] = useState<BackupMetadata[]>([]);
   const [backupTotal, setBackupTotal] = useState(0);
-  const [s3Status, setS3Status] = useState<{ configured: boolean; endpoint?: string; bucket?: string }>({ configured: false });
+  const [s3Status, setS3Status] = useState<{
+    configured: boolean;
+    endpoint?: string;
+    bucket?: string;
+  }>({ configured: false });
   const [isLoadingBackups, setIsLoadingBackups] = useState(false);
   const [isCreatingBackup, setIsCreatingBackup] = useState(false);
   const [isRestoringBackup, setIsRestoringBackup] = useState<string | null>(null);
@@ -137,7 +161,10 @@ export default function SettingsPage() {
     }
   };
 
-  const handleChange = <K extends keyof MissionControlConfig>(field: K, value: MissionControlConfig[K]) => {
+  const handleChange = <K extends keyof MissionControlConfig>(
+    field: K,
+    value: MissionControlConfig[K]
+  ) => {
     if (!config) return;
     setConfig({ ...config, [field]: value });
   };
@@ -157,7 +184,9 @@ export default function SettingsPage() {
         throw new Error(data.error || 'Failed to create backup');
       }
       const data = await res.json();
-      setBackupSuccess(`Backup created: ${data.backup.filename}${data.s3Uploaded ? ' (uploaded to S3)' : ''}`);
+      setBackupSuccess(
+        `Backup created: ${data.backup.filename}${data.s3Uploaded ? ' (uploaded to S3)' : ''}`
+      );
       setTimeout(() => setBackupSuccess(null), 5000);
       await fetchBackups();
     } catch (err) {
@@ -176,7 +205,7 @@ export default function SettingsPage() {
       const res = await fetch('/api/admin/backups/restore', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ filename: backup.filename }),
+        body: JSON.stringify({ filename: backup.filename })
       });
       if (!res.ok) {
         const data = await res.json();
@@ -200,7 +229,7 @@ export default function SettingsPage() {
     setBackupError(null);
     try {
       const res = await fetch(`/api/admin/backups/${encodeURIComponent(filename)}`, {
-        method: 'DELETE',
+        method: 'DELETE'
       });
       if (!res.ok) {
         const data = await res.json();
@@ -223,7 +252,7 @@ export default function SettingsPage() {
   if (!config) {
     return (
       <div className="min-h-screen bg-mc-bg flex items-center justify-center">
-        <div className="text-mc-text-secondary">Loading settings...</div>
+          <div className="text-sm text-mc-text-secondary">Loading settings...</div>
       </div>
     );
   }
@@ -237,29 +266,26 @@ export default function SettingsPage() {
             <button
               onClick={() => router.push('/')}
               className="p-2 hover:bg-mc-bg-tertiary rounded text-mc-text-secondary"
-              title="Back to Mission Control"
-            >
-              ← Back
+              title={t('settings.backToMissionControl')}>
+              ← {t('common.back')}
             </button>
             <Settings className="w-6 h-6 text-mc-accent" />
-            <h1 className="text-2xl font-bold text-mc-text">Settings</h1>
+            <h1 className="text-2xl font-bold text-mc-text">{t('settings.title')}</h1>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={handleReset}
-              className="px-4 py-2 border border-mc-border rounded hover:bg-mc-bg-tertiary text-mc-text-secondary flex items-center gap-2"
-            >
+              className="px-4 py-2 border border-mc-border rounded hover:bg-mc-bg-tertiary text-mc-text-secondary flex items-center gap-2">
               <RotateCcw className="w-4 h-4" />
-              Reset to Defaults
+              {t('settings.reset')}
             </button>
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="px-4 py-2 bg-mc-accent text-mc-bg rounded hover:bg-mc-accent/90 flex items-center gap-2 disabled:opacity-50"
-            >
+              className="px-4 py-2 bg-mc-accent text-mc-bg rounded hover:bg-mc-accent/90 flex items-center gap-2 disabled:opacity-50">
               <Save className="w-4 h-4" />
-              {isSaving ? 'Saving...' : 'Save Changes'}
+              {isSaving ? t('common.loading') : t('common.save')}
             </button>
           </div>
         </div>
@@ -270,7 +296,7 @@ export default function SettingsPage() {
         {/* Success Message */}
         {saveSuccess && (
           <div className="mb-6 p-4 bg-green-500/10 border border-green-500/30 rounded text-green-400">
-            ✓ Settings saved successfully
+            ✓ {t('settings.saved')}
           </div>
         )}
 
@@ -285,16 +311,16 @@ export default function SettingsPage() {
         <section className="mb-8 p-6 bg-mc-bg-secondary border border-mc-border rounded-lg">
           <div className="flex items-center gap-2 mb-4">
             <FolderOpen className="w-5 h-5 text-mc-accent" />
-            <h2 className="text-xl font-semibold text-mc-text">Workspace Paths</h2>
+            <h2 className="text-xl font-semibold text-mc-text">{t('settings.workspacePaths')}</h2>
           </div>
           <p className="text-sm text-mc-text-secondary mb-4">
-            Configure where Mission Control stores projects and deliverables.
+            {t('settings.workspaceBasePathDesc')}
           </p>
 
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-mc-text mb-2">
-                Workspace Base Path
+                {t('settings.workspaceBasePath')}
               </label>
               <input
                 type="text"
@@ -304,13 +330,13 @@ export default function SettingsPage() {
                 className="w-full px-4 py-2 bg-mc-bg border border-mc-border rounded text-mc-text focus:border-mc-accent focus:outline-none"
               />
               <p className="text-xs text-mc-text-secondary mt-1">
-                Base directory for all Mission Control files. Use ~ for home directory.
+                {t('settings.workspaceBasePathDesc')}
               </p>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-mc-text mb-2">
-                Projects Path
+                {t('settings.projectsPath')}
               </label>
               <input
                 type="text"
@@ -320,13 +346,13 @@ export default function SettingsPage() {
                 className="w-full px-4 py-2 bg-mc-bg border border-mc-border rounded text-mc-text focus:border-mc-accent focus:outline-none"
               />
               <p className="text-xs text-mc-text-secondary mt-1">
-                Directory where project folders are created. Each project gets its own folder.
+                {t('settings.projectsPathDesc')}
               </p>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-mc-text mb-2">
-                Default Project Name
+                {t('settings.defaultProjectName')}
               </label>
               <input
                 type="text"
@@ -336,7 +362,7 @@ export default function SettingsPage() {
                 className="w-full px-4 py-2 bg-mc-bg border border-mc-border rounded text-mc-text focus:border-mc-accent focus:outline-none"
               />
               <p className="text-xs text-mc-text-secondary mt-1">
-                Default name for new projects. Can be changed per project.
+                {t('settings.defaultProjectNameDesc')}
               </p>
             </div>
           </div>
@@ -346,16 +372,16 @@ export default function SettingsPage() {
         <section className="mb-8 p-6 bg-mc-bg-secondary border border-mc-border rounded-lg">
           <div className="flex items-center gap-2 mb-4">
             <LinkIcon className="w-5 h-5 text-mc-accent" />
-            <h2 className="text-xl font-semibold text-mc-text">API Configuration</h2>
+            <h2 className="text-xl font-semibold text-mc-text">{t('settings.apiConfig')}</h2>
           </div>
           <p className="text-sm text-mc-text-secondary mb-4">
-            Configure Mission Control API URL for agent orchestration.
+            {t('settings.missionControlUrlDesc')}
           </p>
 
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-mc-text mb-2">
-                Mission Control URL
+                {t('settings.missionControlUrl')}
               </label>
               <input
                 type="text"
@@ -365,7 +391,7 @@ export default function SettingsPage() {
                 className="w-full px-4 py-2 bg-mc-bg border border-mc-border rounded text-mc-text focus:border-mc-accent focus:outline-none"
               />
               <p className="text-xs text-mc-text-secondary mt-1">
-                URL where Mission Control is running. Auto-detected by default. Change for remote access.
+                {t('settings.missionControlUrlDesc')}
               </p>
             </div>
           </div>
@@ -375,10 +401,10 @@ export default function SettingsPage() {
         <section className="mb-8 p-6 bg-mc-bg-secondary border border-mc-border rounded-lg">
           <div className="flex items-center gap-2 mb-4">
             <Home className="w-5 h-5 text-mc-accent" />
-            <h2 className="text-xl font-semibold text-mc-text">Kanban UX</h2>
+            <h2 className="text-xl font-semibold text-mc-text">{t('settings.kanbanUX')}</h2>
           </div>
           <p className="text-sm text-mc-text-secondary mb-4">
-            Tune board density and lane sizing behavior.
+            {t('settings.compactEmptyColumnsDesc')}
           </p>
 
           <label className="flex items-start gap-3 p-3 bg-mc-bg border border-mc-border rounded cursor-pointer">
@@ -389,12 +415,57 @@ export default function SettingsPage() {
               className="mt-1 h-4 w-4 accent-[var(--mc-accent)]"
             />
             <div>
-              <div className="text-sm font-medium text-mc-text">Compact empty columns</div>
+              <div className="text-sm font-medium text-mc-text">
+                {t('settings.compactEmptyColumns')}
+              </div>
               <div className="text-xs text-mc-text-secondary mt-1">
-                When enabled, empty Kanban columns shrink to header width while columns with tasks keep a wider, dynamic width.
+                {t('settings.compactEmptyColumnsDesc')}
               </div>
             </div>
           </label>
+        </section>
+
+        {/* Language Settings */}
+        <section className="mb-8 p-6 bg-mc-bg-secondary border border-mc-border rounded-lg">
+          <div className="flex items-center gap-2 mb-4">
+            <Globe className="w-5 h-5 text-mc-accent" />
+            <h2 className="text-xl font-semibold text-mc-text">{t('settings.language')}</h2>
+          </div>
+          <p className="text-sm text-mc-text-secondary mb-4">{t('settings.languageDesc')}</p>
+
+          <div className="space-y-3">
+            {/* Supported languages from i18n system */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {languages.map((lang) => (
+                <button
+                  key={lang.code}
+                  onClick={() => {
+                    setLanguage(lang.code as 'zh' | 'en');
+                    handleChange('language', lang.code);
+                  }}
+                  className={`p-4 rounded-lg border text-left transition-colors ${
+                    config.language === lang.code
+                      ? 'border-mc-accent bg-mc-accent/10'
+                      : 'border-mc-border bg-mc-bg hover:border-mc-text-secondary'
+                  }`}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-sm font-medium text-mc-text">{lang.nativeName}</div>
+                      <div className="text-xs text-mc-text-secondary">{lang.name}</div>
+                    </div>
+                    {config.language === lang.code && <Check className="w-5 h-5 text-mc-accent" />}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Current language indicator */}
+            <div className="flex items-center gap-2 text-xs text-mc-text-secondary mt-2">
+              <span className="px-2 py-1 bg-mc-bg rounded border border-mc-border">
+                Current: {language === 'zh' ? '中文' : language === 'en' ? 'English' : language}
+              </span>
+            </div>
+          </div>
         </section>
 
         {/* ============================================================== */}
@@ -404,25 +475,30 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <HardDrive className="w-5 h-5 text-mc-accent" />
-              <h2 className="text-xl font-semibold text-mc-text">Database Backups</h2>
+              <h2 className="text-xl font-semibold text-mc-text">
+                {t('settings.databaseBackups')}
+              </h2>
             </div>
             <div className="flex items-center gap-3 text-xs text-mc-text-secondary">
               {s3Status.configured ? (
                 <span className="flex items-center gap-1 text-green-400">
-                  <Cloud className="w-3.5 h-3.5" /> S3 connected
+                  <Cloud className="w-3.5 h-3.5" /> {t('settings.s3Connected')}
                 </span>
               ) : (
                 <span className="flex items-center gap-1">
-                  <CloudOff className="w-3.5 h-3.5" /> S3 not configured
+                  <CloudOff className="w-3.5 h-3.5" /> {t('settings.s3NotConfigured')}
                 </span>
               )}
-              <span>{backupTotal} backup{backupTotal !== 1 ? 's' : ''}</span>
+              <span>
+                {backupTotal === 1
+                  ? t('settings.backupCountOne')
+                  : t('settings.backupCount', { n: backupTotal.toString() })}
+              </span>
             </div>
           </div>
 
           <p className="text-sm text-mc-text-secondary mb-4">
-            Create on-demand backups of your SQLite database. Backups include a WAL checkpoint for consistency.
-            Restoring always creates a safety backup of the current database first.
+            {t('settings.backupDescription')}
           </p>
 
           {/* Backup action buttons */}
@@ -430,22 +506,20 @@ export default function SettingsPage() {
             <button
               onClick={handleCreateBackup}
               disabled={isCreatingBackup}
-              className="px-4 py-2 bg-mc-accent text-mc-bg rounded hover:bg-mc-accent/90 flex items-center gap-2 disabled:opacity-50 text-sm font-medium"
-            >
+              className="px-4 py-2 bg-mc-accent text-mc-bg rounded hover:bg-mc-accent/90 flex items-center gap-2 disabled:opacity-50 text-sm font-medium">
               {isCreatingBackup ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              {isCreatingBackup ? 'Creating...' : 'Create Backup Now'}
+              {isCreatingBackup ? t('common.loading') : t('settings.createBackup')}
             </button>
             <button
               onClick={fetchBackups}
               disabled={isLoadingBackups}
-              className="px-3 py-2 border border-mc-border rounded hover:bg-mc-bg-tertiary text-mc-text-secondary flex items-center gap-1.5 text-sm"
-            >
+              className="px-3 py-2 border border-mc-border rounded hover:bg-mc-bg-tertiary text-mc-text-secondary flex items-center gap-1.5 text-sm">
               <RotateCw className={`w-3.5 h-3.5 ${isLoadingBackups ? 'animate-spin' : ''}`} />
-              Refresh
+              {t('settings.refresh')}
             </button>
           </div>
 
@@ -467,37 +541,55 @@ export default function SettingsPage() {
           {isLoadingBackups && backups.length === 0 ? (
             <div className="py-8 text-center text-mc-text-secondary text-sm">
               <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
-              Loading backups...
+              {t('settings.loadingBackups')}
             </div>
           ) : backups.length === 0 ? (
             <div className="py-8 text-center text-mc-text-secondary text-sm border border-mc-border rounded bg-mc-bg">
-              No backups yet. Click &quot;Create Backup Now&quot; to create your first backup.
+              {t('settings.noBackupsHint')}
             </div>
           ) : (
             <div className="border border-mc-border rounded overflow-hidden">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-mc-bg-tertiary border-b border-mc-border">
-                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium">Backup</th>
-                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium w-20">Size</th>
-                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium w-24">Created</th>
-                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium w-16">Version</th>
-                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium w-20">Location</th>
-                    <th className="text-right px-4 py-2.5 text-mc-text-secondary font-medium w-32">Actions</th>
+                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium">
+                      Backup
+                    </th>
+                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium w-20">
+                      {t('settings.backupSize')}
+                    </th>
+                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium w-24">
+                      {t('settings.backupCreated')}
+                    </th>
+                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium w-16">
+                      {t('settings.backupVersion')}
+                    </th>
+                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium w-20">
+                      {t('settings.backupLocation')}
+                    </th>
+                    <th className="text-left px-4 py-2.5 text-mc-text-secondary font-medium w-32">
+                      {t('settings.actions')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {backups.map((backup) => (
-                    <tr key={backup.filename} className="border-b border-mc-border last:border-0 hover:bg-mc-bg-tertiary/50">
+                    <tr
+                      key={backup.filename}
+                      className="border-b border-mc-border last:border-0 hover:bg-mc-bg-tertiary/50">
                       <td className="px-4 py-2.5">
-                        <div className="text-mc-text font-mono text-xs truncate max-w-[300px]" title={backup.filename}>
+                        <div
+                          className="text-mc-text font-mono text-xs truncate max-w-[300px]"
+                          title={backup.filename}>
                           {backup.filename}
                         </div>
                       </td>
                       <td className="px-4 py-2.5 text-mc-text-secondary text-xs">
                         {formatBytes(backup.size)}
                       </td>
-                      <td className="px-4 py-2.5 text-mc-text-secondary text-xs" title={new Date(backup.timestamp).toLocaleString()}>
+                      <td
+                        className="px-4 py-2.5 text-mc-text-secondary text-xs"
+                        title={new Date(backup.timestamp).toLocaleString()}>
                         {timeAgo(backup.timestamp)}
                       </td>
                       <td className="px-4 py-2.5">
@@ -508,14 +600,14 @@ export default function SettingsPage() {
                       <td className="px-4 py-2.5 text-xs">
                         {backup.location === 'both' ? (
                           <span className="text-green-400 flex items-center gap-1">
-                            <Cloud className="w-3 h-3" /> Both
+                            <Cloud className="w-3 h-3" /> {t('settings.both')}
                           </span>
                         ) : backup.location === 's3' ? (
                           <span className="text-blue-400 flex items-center gap-1">
-                            <Cloud className="w-3 h-3" /> S3
+                            <Cloud className="w-3 h-3" /> {t('settings.s3Backup')}
                           </span>
                         ) : (
-                          <span className="text-mc-text-secondary">Local</span>
+                          <span className="text-mc-text-secondary">{t('settings.local')}</span>
                         )}
                       </td>
                       <td className="px-4 py-2.5 text-right">
@@ -524,21 +616,19 @@ export default function SettingsPage() {
                             onClick={() => setConfirmRestore(backup)}
                             disabled={isRestoringBackup !== null}
                             className="px-2.5 py-1 text-xs rounded border border-amber-500/40 text-amber-400 hover:bg-amber-500/10 disabled:opacity-50 flex items-center gap-1"
-                            title="Restore from this backup"
-                          >
+                            title={t('settings.restoreFromBackup')}>
                             {isRestoringBackup === backup.filename ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
                             ) : (
                               <Upload className="w-3 h-3" />
                             )}
-                            Restore
+                            {t('settings.restore')}
                           </button>
                           <button
                             onClick={() => handleDeleteBackup(backup.filename)}
                             disabled={isDeletingBackup !== null}
                             className="px-2 py-1 text-xs rounded border border-red-500/40 text-red-400 hover:bg-red-500/10 disabled:opacity-50"
-                            title="Delete this backup"
-                          >
+                            title={t('settings.deleteThisBackup')}>
                             {isDeletingBackup === backup.filename ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
                             ) : (
@@ -558,53 +648,52 @@ export default function SettingsPage() {
           <div className="mt-4 border border-mc-border rounded">
             <button
               onClick={() => setShowS3Config(!showS3Config)}
-              className="w-full flex items-center justify-between px-4 py-3 text-sm text-mc-text-secondary hover:bg-mc-bg-tertiary/50"
-            >
+              className="w-full flex items-center justify-between px-4 py-3 text-sm text-mc-text-secondary hover:bg-mc-bg-tertiary/50">
               <span className="flex items-center gap-2">
                 <Shield className="w-4 h-4" />
-                S3-Compatible Storage Configuration
+                {t('settings.s3Config')}
               </span>
-              {showS3Config ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+              {showS3Config ? (
+                <ChevronDown className="w-4 h-4" />
+              ) : (
+                <ChevronRight className="w-4 h-4" />
+              )}
             </button>
-            {showS3Config && (
+              {showS3Config && (
               <div className="px-4 pb-4 border-t border-mc-border">
                 <p className="text-xs text-mc-text-secondary mt-3 mb-3">
-                  Configure S3-compatible storage (AWS S3, MinIO, Backblaze B2, etc.) for off-site backup storage.
-                  Set these values as environment variables in your <code className="px-1 py-0.5 bg-mc-bg rounded">.env.local</code> file:
+                  {t('settings.s3ConfigDesc')}
                 </p>
                 <div className="space-y-2 text-xs font-mono">
                   <div className="flex items-center gap-2 p-2 bg-mc-bg rounded">
                     <span className="text-mc-accent w-28">S3_ENDPOINT</span>
                     <span className="text-mc-text-secondary">
-                      {s3Status.endpoint || '(not set)'}
+                      {s3Status.endpoint || t('settings.s3EndpointNotSet')}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-mc-bg rounded">
                     <span className="text-mc-accent w-28">S3_BUCKET</span>
-                    <span className="text-mc-text-secondary">
-                      {s3Status.bucket || '(not set)'}
-                    </span>
+                    <span className="text-mc-text-secondary">{s3Status.bucket || t('settings.s3EndpointNotSet')}</span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-mc-bg rounded">
                     <span className="text-mc-accent w-28">S3_ACCESS_KEY</span>
                     <span className="text-mc-text-secondary">
-                      {s3Status.configured ? '••••••••' : '(not set)'}
+                      {s3Status.configured ? '••••••••' : t('settings.s3AccessKeyNotSet')}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-mc-bg rounded">
                     <span className="text-mc-accent w-28">S3_SECRET_KEY</span>
                     <span className="text-mc-text-secondary">
-                      {s3Status.configured ? '••••••••' : '(not set)'}
+                      {s3Status.configured ? '••••••••' : t('settings.s3SecretKeyNotSet')}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 p-2 bg-mc-bg rounded">
                     <span className="text-mc-accent w-28">S3_REGION</span>
-                    <span className="text-mc-text-secondary">us-east-1 (default)</span>
+                    <span className="text-mc-text-secondary">{t('settings.s3RegionDefault')}</span>
                   </div>
                 </div>
                 <p className="text-xs text-mc-text-secondary mt-3">
-                  When configured, backups will be automatically uploaded to S3 after creation.
-                  Credentials are stored server-side only — never in the browser.
+                  {t('settings.s3AutoUpload')}
                 </p>
               </div>
             )}
@@ -619,29 +708,30 @@ export default function SettingsPage() {
                 <div className="p-2 bg-amber-500/10 rounded-full">
                   <AlertTriangle className="w-6 h-6 text-amber-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-mc-text">Confirm Restore</h3>
+                <h3 className="text-lg font-semibold text-mc-text">
+                  {t('settings.restoreConfirm')}
+                </h3>
               </div>
 
-              <p className="text-sm text-mc-text-secondary mb-4">
-                This will create a safety backup of your current database, then restore from the selected backup.
-                The application may need to be restarted after restoration.
-              </p>
+              <p className="text-sm text-mc-text-secondary mb-4">{t('settings.restoreWarning')}</p>
 
               <div className="p-3 bg-mc-bg rounded border border-mc-border mb-4 text-xs space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-mc-text-secondary">Backup:</span>
+                  <span className="text-mc-text-secondary">{t('settings.backupFile')}</span>
                   <span className="text-mc-text font-mono">{confirmRestore.filename}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-mc-text-secondary">Size:</span>
+                  <span className="text-mc-text-secondary">{t('settings.backupSize')}:</span>
                   <span className="text-mc-text">{formatBytes(confirmRestore.size)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-mc-text-secondary">Created:</span>
-                  <span className="text-mc-text">{new Date(confirmRestore.timestamp).toLocaleString()}</span>
+                  <span className="text-mc-text-secondary">{t('settings.backupCreated')}:</span>
+                  <span className="text-mc-text">
+                    {new Date(confirmRestore.timestamp).toLocaleString()}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-mc-text-secondary">Migration Version:</span>
+                  <span className="text-mc-text-secondary">{t('settings.backupVersion')}:</span>
                   <span className="text-mc-text font-mono">v{confirmRestore.migrationVersion}</span>
                 </div>
               </div>
@@ -649,16 +739,14 @@ export default function SettingsPage() {
               <div className="flex items-center gap-3 justify-end">
                 <button
                   onClick={() => setConfirmRestore(null)}
-                  className="px-4 py-2 text-sm border border-mc-border rounded hover:bg-mc-bg-tertiary text-mc-text-secondary"
-                >
-                  Cancel
+                  className="px-4 py-2 text-sm border border-mc-border rounded hover:bg-mc-bg-tertiary text-mc-text-secondary">
+                  {t('common.cancel')}
                 </button>
                 <button
                   onClick={() => handleRestore(confirmRestore)}
-                  className="px-4 py-2 text-sm bg-amber-500 text-black rounded hover:bg-amber-400 font-medium flex items-center gap-2"
-                >
+                  className="px-4 py-2 text-sm bg-amber-500 text-black rounded hover:bg-amber-400 font-medium flex items-center gap-2">
                   <Upload className="w-4 h-4" />
-                  Restore Database
+                  {t('settings.restore')}
                 </button>
               </div>
             </div>
@@ -668,21 +756,34 @@ export default function SettingsPage() {
         {/* Environment Variables Note */}
         <section className="p-6 bg-blue-500/10 border border-blue-500/30 rounded-lg">
           <h3 className="text-lg font-semibold text-blue-400 mb-2">
-            📝 Environment Variables
+            📝 {t('settings.environmentVariables')}
           </h3>
           <p className="text-sm text-blue-300 mb-3">
-            Some settings are also configurable via environment variables in <code className="px-2 py-1 bg-mc-bg rounded">.env.local</code>:
+            {t('settings.environmentVariablesDesc')}
           </p>
           <ul className="text-sm text-blue-300 space-y-1 ml-4 list-disc">
-            <li><code>MISSION_CONTROL_URL</code> - API URL override</li>
-            <li><code>WORKSPACE_BASE_PATH</code> - Base workspace directory</li>
-            <li><code>PROJECTS_PATH</code> - Projects directory</li>
-            <li><code>OPENCLAW_GATEWAY_URL</code> - Gateway WebSocket URL</li>
-            <li><code>OPENCLAW_GATEWAY_TOKEN</code> - Gateway auth token</li>
-            <li><code>S3_ENDPOINT</code>, <code>S3_BUCKET</code>, <code>S3_ACCESS_KEY</code>, <code>S3_SECRET_KEY</code> - S3 backup storage</li>
+            <li>
+              <code>MISSION_CONTROL_URL</code> - {t('settings.envApiUrl')}
+            </li>
+            <li>
+              <code>WORKSPACE_BASE_PATH</code> - {t('settings.envWorkspaceBase')}
+            </li>
+            <li>
+              <code>PROJECTS_PATH</code> - {t('settings.envProjectsDir')}
+            </li>
+            <li>
+              <code>OPENCLAW_GATEWAY_URL</code> - {t('settings.envGatewayUrl')}
+            </li>
+            <li>
+              <code>OPENCLAW_GATEWAY_TOKEN</code> - {t('settings.envGatewayToken')}
+            </li>
+            <li>
+              <code>S3_ENDPOINT</code>, <code>S3_BUCKET</code>, <code>S3_ACCESS_KEY</code>,{' '}
+              <code>S3_SECRET_KEY</code> - {t('settings.envS3Storage')}
+            </li>
           </ul>
           <p className="text-xs text-blue-400 mt-3">
-            Environment variables take precedence over UI settings for server-side operations.
+            {t('settings.envPrecedence')}
           </p>
         </section>
       </div>

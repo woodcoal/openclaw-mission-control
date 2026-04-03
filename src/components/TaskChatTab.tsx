@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Send, Check, Loader, MessageSquare } from 'lucide-react';
 import { MentionInput } from '@/components/chat/MentionInput';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { TaskNote } from '@/lib/types';
 
 interface TaskChatTabProps {
@@ -10,6 +11,7 @@ interface TaskChatTabProps {
 }
 
 export function TaskChatTab({ taskId }: TaskChatTabProps) {
+  const { t } = useTranslation();
   const [notes, setNotes] = useState<TaskNote[]>([]);
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
@@ -93,9 +95,9 @@ export function TaskChatTab({ taskId }: TaskChatTabProps) {
         {notes.length === 0 && !waiting && (
           <div className="text-center py-12">
             <MessageSquare className="w-8 h-8 text-mc-text-secondary mx-auto mb-3 opacity-50" />
-            <p className="text-mc-text-secondary text-sm">No messages yet</p>
+            <p className="text-mc-text-secondary text-sm">{t('chat.noMessages')}</p>
             <p className="text-mc-text-secondary/60 text-xs mt-1">
-              Send a message to the agent — it will be dispatched automatically
+              {t('chat.sendMessageToAgent')}
             </p>
           </div>
         )}
@@ -111,18 +113,18 @@ export function TaskChatTab({ taskId }: TaskChatTabProps) {
               }`}>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-medium text-mc-text-secondary">
-                    {isAgent ? 'Agent' : 'You'}
+                    {isAgent ? t('chat.agentRole') : t('chat.youRole')}
                   </span>
                   {!isAgent && note.status === 'pending' && (
                     <span className="flex items-center gap-1 text-xs text-amber-400">
                       <Loader className="w-3 h-3 animate-spin" />
-                      Sending
+                      {t('chat.sendingStatus')}
                     </span>
                   )}
                   {!isAgent && note.status === 'delivered' && (
                     <span className="flex items-center gap-1 text-xs text-green-400">
                       <Check className="w-3 h-3" />
-                      Delivered
+                      {t('chat.deliveredStatus')}
                     </span>
                   )}
                   <span className="ml-auto text-xs text-mc-text-secondary/50">
@@ -139,7 +141,7 @@ export function TaskChatTab({ taskId }: TaskChatTabProps) {
         {waiting && (
           <div className="mr-8">
             <div className="bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-2 inline-flex items-center gap-2">
-              <span className="text-xs font-medium text-mc-text-secondary">Agent</span>
+              <span className="text-xs font-medium text-mc-text-secondary">{t('chat.agentRole')}</span>
               <div className="flex gap-1">
                 <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                 <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />

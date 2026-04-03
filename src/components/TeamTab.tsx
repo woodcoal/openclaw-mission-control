@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Users, Save, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { useMissionControl } from '@/lib/store';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { WorkflowTemplate, WorkflowStage } from '@/lib/types';
 
 interface TeamTabProps {
@@ -21,6 +22,7 @@ const normalizeRole = (value: string) => value.trim().toLowerCase();
 
 export function TeamTab({ taskId, workspaceId }: TeamTabProps) {
   const { agents } = useMissionControl();
+  const { t } = useTranslation();
   const [roles, setRoles] = useState<RoleAssignment[]>([]);
   const [workflows, setWorkflows] = useState<WorkflowTemplate[]>([]);
   const [selectedWorkflow, setSelectedWorkflow] = useState<string>('');
@@ -198,13 +200,13 @@ export function TeamTab({ taskId, workspaceId }: TeamTabProps) {
     <div className="space-y-6">
       {/* Workflow Template Selector */}
       <div>
-        <label className="block text-sm font-medium mb-2">Workflow Template</label>
+        <label className="block text-sm font-medium mb-2">{t('team.workflowTemplate')}</label>
         <select
           value={selectedWorkflow}
           onChange={(e) => handleWorkflowChange(e.target.value)}
           className="w-full min-h-11 bg-mc-bg border border-mc-border rounded px-3 py-2 text-sm focus:outline-none focus:border-mc-accent"
         >
-          <option value="">No workflow (single agent)</option>
+          <option value="">{t('team.noWorkflow')}</option>
           {workflows.map(wf => (
             <option key={wf.id} value={wf.id}>
               {wf.name}{wf.is_default ? ' (Default)' : ''} — {wf.description}
@@ -216,7 +218,7 @@ export function TeamTab({ taskId, workspaceId }: TeamTabProps) {
       {/* Workflow Stages Visualization */}
       {currentWorkflow && (
         <div>
-          <label className="block text-sm font-medium mb-2">Stages</label>
+          <label className="block text-sm font-medium mb-2">{t('team.stages')}</label>
           <div className="flex items-center gap-1 overflow-x-auto pb-1">
             {currentWorkflow.stages.map((stage: WorkflowStage, i: number) => (
               <div key={stage.id} className="flex items-center gap-1 flex-shrink-0">
@@ -242,21 +244,21 @@ export function TeamTab({ taskId, workspaceId }: TeamTabProps) {
         <div className="p-3 bg-orange-500/10 border border-orange-500/30 rounded-lg">
           <div className="flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-orange-300 mt-0.5 flex-shrink-0" />
-            <div>
-              <p className="text-sm text-orange-200">
-                Missing agents for: {missingRoles.join(', ')}
-              </p>
-              <p className="text-xs text-orange-300/70 mt-1">
-                Assign agents below so the workflow can auto-handoff at each stage.
-              </p>
-            </div>
+              <div>
+                <p className="text-sm text-orange-200">
+                  {t('team.missingAgents', { roles: missingRoles.join(', ') })}
+                </p>
+                <p className="text-xs text-orange-300/70 mt-1">
+                  {t('team.missingAgentsHelp')}
+                </p>
+              </div>
           </div>
         </div>
       )}
 
       {/* Role Assignments */}
       <div>
-        <label className="block text-sm font-medium mb-2">Role Assignments</label>
+        <label className="block text-sm font-medium mb-2">{t('team.roleAssignments')}</label>
         <div className="space-y-3">
           {(uniqueRoles.length > 0 ? uniqueRoles : roles.map(r => r.role).filter(Boolean)).map(role => {
             if (!role) return null;
@@ -271,7 +273,7 @@ export function TeamTab({ taskId, workspaceId }: TeamTabProps) {
                   onChange={(e) => handleRoleAgentChange(role, e.target.value)}
                   className="flex-1 min-h-11 bg-mc-bg border border-mc-border rounded px-3 py-2 text-sm focus:outline-none focus:border-mc-accent"
                 >
-                  <option value="">Unassigned</option>
+                  <option value="">{t('task.unassigned')}</option>
                   {agents.map(agent => (
                     <option key={agent.id} value={agent.id}>
                       {agent.avatar_emoji} {agent.name} — {agent.role}
@@ -293,7 +295,7 @@ export function TeamTab({ taskId, workspaceId }: TeamTabProps) {
                 onChange={(e) => handleRoleAgentChange(r.role, e.target.value)}
                 className="flex-1 min-h-11 bg-mc-bg border border-mc-border rounded px-3 py-2 text-sm focus:outline-none focus:border-mc-accent"
               >
-                <option value="">Unassigned</option>
+                <option value="">{t('task.unassigned')}</option>
                 {agents.map(agent => (
                   <option key={agent.id} value={agent.id}>
                     {agent.avatar_emoji} {agent.name} — {agent.role}
@@ -307,9 +309,9 @@ export function TeamTab({ taskId, workspaceId }: TeamTabProps) {
             onClick={addCustomRole}
             disabled={addableRoles.length === 0}
             className="text-xs text-mc-accent hover:text-mc-accent/80 disabled:opacity-40 disabled:cursor-not-allowed"
-            title={addableRoles.length === 0 ? 'No additional role types available to add' : 'Add custom role from agent catalog'}
+            title={addableRoles.length === 0 ? t('team.noMoreRoles') : 'Add custom role from agent catalog'}
           >
-            + Add custom role
+            {t('team.addCustomRole')}
           </button>
         </div>
       </div>
@@ -324,7 +326,7 @@ export function TeamTab({ taskId, workspaceId }: TeamTabProps) {
       {saved && (
         <div className="p-3 bg-green-500/10 border border-green-500/30 rounded-lg flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-green-400" />
-          <p className="text-sm text-green-400">Team saved successfully</p>
+          <p className="text-sm text-green-400">{t('team.saveSuccess')}</p>
         </div>
       )}
 
@@ -335,7 +337,7 @@ export function TeamTab({ taskId, workspaceId }: TeamTabProps) {
         className="w-full min-h-11 flex items-center justify-center gap-2 bg-mc-accent text-mc-bg rounded text-sm font-medium hover:bg-mc-accent/90 disabled:opacity-50"
       >
         <Save className="w-4 h-4" />
-        {saving ? 'Saving...' : 'Save Team'}
+        {saving ? t('team.saving') : t('team.saveTeam')}
       </button>
     </div>
   );

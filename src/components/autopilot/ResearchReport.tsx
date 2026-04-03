@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Play, Loader2, Clock } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { ResearchCycle } from '@/lib/types';
 
 interface ResearchReportProps {
@@ -17,6 +18,7 @@ function formatElapsed(startedAt: string, nowMs: number): string {
 }
 
 export function ResearchReport({ productId }: ResearchReportProps) {
+  const { t } = useTranslation();
   const [cycles, setCycles] = useState<ResearchCycle[]>([]);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
@@ -83,7 +85,7 @@ export function ResearchReport({ productId }: ResearchReportProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-mc-text">Research Cycles</h3>
+        <h3 className="font-semibold text-mc-text">{t('autopilot.researchCycles')}</h3>
         <button
           onClick={handleRunResearch}
           disabled={starting || !!activeCycle}
@@ -102,8 +104,8 @@ export function ResearchReport({ productId }: ResearchReportProps) {
           </div>
           <div className="mt-1 text-mc-text-secondary flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
             <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> Elapsed: {formatElapsed(activeCycle.started_at, nowMs)}</span>
-            <span>Phase: {activeCycle.current_phase || 'running'}</span>
-            <span>Started: {new Date(activeCycle.started_at).toLocaleTimeString()}</span>
+            <span>{t('autopilot.phase')} {activeCycle.current_phase || 'running'}</span>
+            <span>{t('autopilot.started')} {new Date(activeCycle.started_at).toLocaleTimeString()}</span>
           </div>
           <p className="mt-2 text-xs text-mc-text-secondary">
             Not stuck — research can take a few minutes. Live steps appear in the Activity panel on the right.
@@ -112,9 +114,9 @@ export function ResearchReport({ productId }: ResearchReportProps) {
       )}
 
       {loading ? (
-        <div className="text-mc-text-secondary animate-pulse">Loading cycles...</div>
+        <div className="text-mc-text-secondary animate-pulse">{t('autopilot.loadingCycles')}</div>
       ) : cycles.length === 0 ? (
-        <div className="text-center py-12 text-mc-text-secondary">No research cycles yet. Click &quot;Run Research&quot; to start.</div>
+        <div className="text-center py-12 text-mc-text-secondary">{t('autopilot.noResearchCycles')}</div>
       ) : (
         <div className="space-y-3">
           {cycles.map(cycle => (

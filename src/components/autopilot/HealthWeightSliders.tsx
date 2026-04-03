@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Save, Loader, RotateCcw } from 'lucide-react';
 import { HealthBadge } from './HealthBadge';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { HealthWeightConfig, HealthComponent } from '@/lib/types';
 
 interface Props {
@@ -29,6 +30,7 @@ const DEFAULT_WEIGHTS: HealthWeightConfig = {
 };
 
 export function HealthWeightSliders({ productId, initialWeights, onSaved }: Props) {
+  const { t } = useTranslation();
   const [weights, setWeights] = useState<HealthWeightConfig>(initialWeights || DEFAULT_WEIGHTS);
   const [previewScore, setPreviewScore] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
@@ -107,7 +109,7 @@ export function HealthWeightSliders({ productId, initialWeights, onSaved }: Prop
         <div className="flex items-center gap-2">
           {previewScore !== null && (
             <div className="flex items-center gap-2 mr-3">
-              <span className="text-xs text-mc-text-secondary">Current:</span>
+              <span className="text-xs text-mc-text-secondary">{t('autopilot.current')}</span>
               <HealthBadge score={previewScore} size={32} />
             </div>
           )}

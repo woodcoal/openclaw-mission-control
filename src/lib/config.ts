@@ -23,6 +23,9 @@ export interface MissionControlConfig {
 
   // UX preferences
   kanbanCompactEmptyColumns: boolean; // shrink empty columns to fit header text
+  
+  // Language preference
+  language: string; // Language code like 'zh', 'en'
 }
 
 const DEFAULT_CONFIG: MissionControlConfig = {
@@ -31,6 +34,7 @@ const DEFAULT_CONFIG: MissionControlConfig = {
   missionControlUrl: typeof window !== 'undefined' ? window.location.origin : `http://localhost:${process.env.PORT || '4000'}`,
   defaultProjectName: 'mission-control',
   kanbanCompactEmptyColumns: false,
+  language: 'zh',
 };
 
 const CONFIG_KEY = 'mission-control-config';

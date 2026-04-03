@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Activity, ChevronRight, ChevronLeft, Zap, Clock, CheckCircle, AlertCircle, Loader, X } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { AutopilotActivityEntry } from '@/lib/types';
 
 interface ActivityPanelProps {
@@ -54,6 +55,7 @@ function cycleLabel(cycleType: string, index: number): string {
 }
 
 export function ActivityPanel({ productId }: ActivityPanelProps) {
+  const { t } = useTranslation();
   const [entries, setEntries] = useState<AutopilotActivityEntry[]>([]);
   const [isOpen, setIsOpen] = useState(() => {
     if (typeof window === 'undefined') return true;
@@ -142,7 +144,7 @@ export function ActivityPanel({ productId }: ActivityPanelProps) {
 
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-3">
         {entries.length === 0 && (
-          <p className="text-xs text-mc-text-secondary text-center py-4">No activity yet</p>
+          <p className="text-xs text-mc-text-secondary text-center py-4">{t('activity.noActivityYet')}</p>
         )}
 
         {cycleKeys.map((key, idx) => {

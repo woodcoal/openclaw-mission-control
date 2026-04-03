@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { MessageSquare, X, Minimize2, Maximize2, ChevronLeft, Inbox } from 'lucide-react';
 import { ChatConversation } from './ChatConversation';
 import { ChatInbox } from './ChatInbox';
+import { useTranslation } from '@/hooks/useTranslation';
 
 export interface UnreadTask {
   task_id: string;
@@ -18,6 +19,7 @@ export interface UnreadTask {
 }
 
 export function ChatWidget() {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -137,7 +139,7 @@ export function ChatWidget() {
               ) : (
                 <div className="flex items-center gap-2">
                   <Inbox className="w-4 h-4 text-mc-accent" />
-                  <span className="text-sm font-medium">Chat Inbox</span>
+                  <span className="text-sm font-medium">{t('chat.inboxTitle')}</span>
                   {unreadTasks.length > 0 && (
                     <span className="text-xs text-mc-text-secondary">
                       {unreadTasks.length} conversation{unreadTasks.length !== 1 ? 's' : ''}
@@ -184,7 +186,7 @@ export function ChatWidget() {
           {/* Footer hint */}
           <div className="px-3 py-1.5 border-t border-mc-border/50 bg-mc-bg flex-shrink-0">
             <span className="text-[10px] text-mc-text-secondary/50">
-              ⌘⇧C toggle · Esc close · ⌘K commands · @ mention agents
+              {t('chat.footerHint')}
             </span>
           </div>
         </div>

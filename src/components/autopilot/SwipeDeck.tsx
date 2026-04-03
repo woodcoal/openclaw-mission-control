@@ -157,7 +157,7 @@ export function SwipeDeck({ productId }: SwipeDeckProps) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="text-mc-text-secondary animate-pulse">Loading ideas...</div>
+        <div className="text-mc-text-secondary animate-pulse">{t('autopilot.loadingIdeas')}</div>
       </div>
     );
   }
@@ -166,18 +166,18 @@ export function SwipeDeck({ productId }: SwipeDeckProps) {
     return (
       <div className="flex flex-col items-center justify-center py-20 space-y-4">
         <div className="text-4xl">&#10024;</div>
-        <h3 className="text-lg font-semibold text-mc-text">All caught up!</h3>
-        <p className="text-sm text-mc-text-secondary">No more ideas to review right now.</p>
+        <h3 className="text-lg font-semibold text-mc-text">{t('autopilot.allCaughtUp')}</h3>
+        <p className="text-sm text-mc-text-secondary">{t('autopilot.noMoreIdeas')}</p>
         <div className="flex gap-4 text-sm text-mc-text-secondary">
-          <span className="text-green-400">{sessionStats.approved + sessionStats.fired} approved</span>
-          <span className="text-red-400">{sessionStats.rejected} rejected</span>
-          <span className="text-amber-400">{sessionStats.maybe} maybe</span>
+          <span className="text-green-400">{sessionStats.approved + sessionStats.fired} {t('autopilot.approved')}</span>
+          <span className="text-red-400">{sessionStats.rejected} {t('autopilot.rejected')}</span>
+          <span className="text-amber-400">{sessionStats.maybe} {t('autopilot.maybe')}</span>
         </div>
         <button
           onClick={loadDeck}
           className="px-4 py-2 bg-mc-accent/20 text-mc-accent rounded-lg hover:bg-mc-accent/30 transition-colors"
         >
-          Refresh deck
+          {t('autopilot.refreshDeck')}
         </button>
       </div>
     );
@@ -225,7 +225,7 @@ export function SwipeDeck({ productId }: SwipeDeckProps) {
       {/* Progress + Review All */}
       <div className="flex items-center gap-4">
         <div className="text-sm text-mc-text-secondary">
-          {currentIndex + 1} / {ideas.length} ideas
+          {currentIndex + 1} / {ideas.length} {t('autopilot.ideaCount', { n: currentIndex + 1, total: ideas.length })}
         </div>
         {showReviewAll && (
           <Link
@@ -233,7 +233,7 @@ export function SwipeDeck({ productId }: SwipeDeckProps) {
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-mc-accent/20 text-mc-accent rounded-lg hover:bg-mc-accent/30 transition-colors"
           >
             <ListChecks className="w-3.5 h-3.5" />
-            Review All ({pendingCount})
+            {t('autopilot.reviewAll', { n: pendingCount })}
           </Link>
         )}
       </div>
@@ -271,16 +271,16 @@ export function SwipeDeck({ productId }: SwipeDeckProps) {
         {direction && (
           <div className="absolute top-4 left-1/2 -translate-x-1/2 text-lg font-bold pointer-events-none z-10">
             {direction === 'right' && <span className="text-green-400">YES</span>}
-            {direction === 'left' && <span className="text-red-400">PASS</span>}
-            {direction === 'up' && <span className="text-orange-400">BUILD NOW!</span>}
-            {direction === 'down' && <span className="text-amber-400">MAYBE</span>}
+            {direction === 'left' && <span className="text-red-400">{t('autopilot.pass')}</span>}
+            {direction === 'up' && <span className="text-orange-400">{t('autopilot.buildNow')}</span>}
+            {direction === 'down' && <span className="text-amber-400">{t('autopilot.maybeLabel')}</span>}
           </div>
         )}
       </div>
 
       {/* Session stats */}
       <div className="flex gap-4 text-xs text-mc-text-secondary">
-        <span>Remaining: {remaining}</span>
+        <span>{t('autopilot.remaining', { n: remaining })}</span>
         <span className="text-green-400">{sessionStats.approved} yes</span>
         <span className="text-orange-400">{sessionStats.fired} now</span>
         <span className="text-amber-400">{sessionStats.maybe} maybe</span>
@@ -289,7 +289,7 @@ export function SwipeDeck({ productId }: SwipeDeckProps) {
 
       {/* Keyboard hint */}
       <div className="text-xs text-mc-text-secondary/50">
-        &larr; Pass &middot; &darr; Maybe &middot; &rarr; Yes &middot; &uarr; Build Now
+        {t('autopilot.swipeHint')}
       </div>
 
       {/* Undo toast — fixed at bottom */}

@@ -6,6 +6,7 @@ import { useMissionControl } from '@/lib/store';
 import { triggerAutoDispatch, shouldTriggerAutoDispatch } from '@/lib/auto-dispatch';
 import { getConfig } from '@/lib/config';
 import { useUnreadCounts } from '@/hooks/useUnreadCounts';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Task, TaskStatus } from '@/lib/types';
 import { TaskModal } from './TaskModal';
 import { formatDistanceToNow } from 'date-fns';
@@ -16,22 +17,23 @@ interface MissionQueueProps {
   isPortrait?: boolean;
 }
 
-const COLUMNS: { id: TaskStatus; label: string; color: string }[] = [
-  { id: 'planning', label: '📋 Planning', color: 'border-t-mc-accent-purple' },
-  { id: 'inbox', label: 'Inbox', color: 'border-t-mc-accent-pink' },
-  { id: 'assigned', label: 'Assigned', color: 'border-t-mc-accent-yellow' },
-  { id: 'in_progress', label: 'In Progress', color: 'border-t-mc-accent' },
-  { id: 'convoy_active', label: '🚚 Convoy', color: 'border-t-cyan-400' },
-  { id: 'testing', label: 'Testing', color: 'border-t-mc-accent-cyan' },
-  { id: 'review', label: 'Review', color: 'border-t-mc-accent-purple' },
-  { id: 'verification', label: 'Verification', color: 'border-t-orange-500' },
-  { id: 'done', label: 'Done', color: 'border-t-mc-accent-green' },
-];
-
 export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = true }: MissionQueueProps) {
+  const { t } = useTranslation();
   const { tasks, updateTaskStatus, addEvent } = useMissionControl();
   const [compactEmptyColumns, setCompactEmptyColumns] = useState(true);
   const unreadCounts = useUnreadCounts();
+
+  const COLUMNS: { id: TaskStatus; label: string; color: string }[] = [
+    { id: 'planning', label: `📋 ${t('task.status.planning')}`, color: 'border-t-mc-accent-purple' },
+    { id: 'inbox', label: t('task.status.inbox'), color: 'border-t-mc-accent-pink' },
+    { id: 'assigned', label: t('task.status.assigned'), color: 'border-t-mc-accent-yellow' },
+    { id: 'in_progress', label: t('task.status.in_progress'), color: 'border-t-mc-accent' },
+    { id: 'convoy_active', label: `🚚 ${t('task.status.convoy_active')}`, color: 'border-t-cyan-400' },
+    { id: 'testing', label: t('task.status.testing'), color: 'border-t-mc-accent-cyan' },
+    { id: 'review', label: t('task.status.review'), color: 'border-t-mc-accent-purple' },
+    { id: 'verification', label: t('task.status.verification'), color: 'border-t-orange-500' },
+    { id: 'done', label: t('task.status.done'), color: 'border-t-mc-accent-green' },
+  ];
 
   useEffect(() => {
     const cfg = getConfig();
@@ -63,16 +65,16 @@ export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = tru
     if (task.status === targetStatus) return null;
 
     const stateLabels: Record<string, string> = {
-      assigned: 'queued for dispatch',
-      in_progress: 'being built by an agent',
-      convoy_active: 'running as a convoy',
-      testing: 'being tested by an agent',
-      review: 'in the review queue',
-      verification: 'being verified by an agent',
+      assigned: t('task.status.assigned'),
+      in_progress: t('task.status.in_progress'),
+      convoy_active: t('task.status.convoy_active'),
+      testing: t('task.status.testing'),
+      review: t('task.status.review'),
+      verification: t('task.status.verification'),
     };
 
     const current = stateLabels[task.status] || task.status;
-    return `This task is currently ${current}. Moving it manually will interrupt the automation pipeline and may cause the assigned agent to lose context. Are you sure you want to override?`;
+    return `${t('missionQueue.pipelineWarning') || `This task is currently ${current}. Moving it manually will interrupt the automation pipeline and may cause the assigned agent to lose context. Are you sure you want to override?`}`;
   };
 
   const attemptMove = async (task: Task, targetStatus: TaskStatus) => {
@@ -164,14 +166,14 @@ export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = tru
       <div className="p-3 border-b border-mc-border flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ChevronRight className="w-4 h-4 text-mc-text-secondary" />
-          <span className="text-sm font-medium uppercase tracking-wider">Mission Queue</span>
+          <span className="text-sm font-medium uppercase tracking-wider">{t('missionQueue.title')}</span>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
           className="flex items-center gap-2 px-4 min-h-11 bg-mc-accent-pink text-mc-bg rounded text-sm font-medium hover:bg-mc-accent-pink/90"
         >
           <Plus className="w-4 h-4" />
-          New Task
+          {t('task.newTask')}
         </button>
       </div>
 
@@ -267,7 +269,7 @@ export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = tru
             className="w-full sm:max-w-md bg-mc-bg-secondary border border-mc-border rounded-t-xl sm:rounded-xl p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="text-sm text-mc-text-secondary mb-2">Move task</div>
+            <div className="text-sm text-mc-text-secondary mb-2">{t('task.moveTask')}</div>
             <div className="font-medium mb-4 line-clamp-2">{statusMoveTask.title}</div>
             <div className="space-y-2 max-h-[50vh] overflow-y-auto">
               {COLUMNS.map((column) => (
@@ -302,14 +304,14 @@ export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = tru
                 <AlertTriangle className="w-5 h-5 text-amber-400" />
               </div>
               <div>
-                <h3 className="font-semibold text-mc-text">Override automation?</h3>
+                <h3 className="font-semibold text-mc-text">{t('task.overrideAutomation')}</h3>
                 <p className="text-sm text-mc-text-secondary mt-1">
                   {getPipelineWarning(pendingMove.task, pendingMove.targetStatus)}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2 p-3 bg-mc-bg rounded-lg border border-mc-border text-sm">
-              <span className="text-mc-text-secondary">Moving:</span>
+              <span className="text-mc-text-secondary">{t('task.moving')}</span>
               <span className="font-medium text-mc-text truncate">{pendingMove.task.title}</span>
               <span className="text-mc-text-secondary mx-1">&rarr;</span>
               <span className="font-medium text-mc-text">{COLUMNS.find(c => c.id === pendingMove.targetStatus)?.label || pendingMove.targetStatus}</span>
@@ -319,13 +321,13 @@ export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = tru
                 onClick={() => setPendingMove(null)}
                 className="min-h-11 px-4 rounded-lg text-sm text-mc-text-secondary hover:text-mc-text hover:bg-mc-bg-tertiary"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={confirmPendingMove}
                 className="min-h-11 px-4 rounded-lg text-sm font-medium bg-amber-500 text-black hover:bg-amber-400"
               >
-                Override &amp; Move
+                {t('task.overrideAndMove')}
               </button>
             </div>
           </div>
@@ -363,14 +365,14 @@ function AssignedStatusBadge({ task, portraitMode }: { task: Task; portraitMode:
       <div className={`${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-amber-500/10 rounded-md border border-amber-500/30`}>
         <div className="flex items-center gap-2 mb-1.5">
           <div className="w-2 h-2 bg-amber-400 rounded-full flex-shrink-0" />
-          <span className="text-xs text-amber-200">Stuck in assigned for {staleMinutes}m</span>
+          <span className="text-xs text-amber-200">{t('task.stuckInAssigned', { m: staleMinutes })}</span>
         </div>
         <button
           onClick={handleRetryDispatch}
           disabled={retrying}
           className="text-[11px] px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded border border-amber-500/30 disabled:opacity-50"
         >
-          {retrying ? 'Dispatching...' : '↻ Retry Dispatch'}
+          {retrying ? t('task.dispatching') : t('task.retryDispatch')}
         </button>
       </div>
     );
@@ -379,7 +381,7 @@ function AssignedStatusBadge({ task, portraitMode }: { task: Task; portraitMode:
   return (
     <div className={`flex items-center gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-yellow-500/10 rounded-md border border-yellow-500/30`}>
       <div className="w-2 h-2 bg-yellow-400 rounded-full flex-shrink-0" />
-      <span className="text-xs text-yellow-200">Assigned and validating — auto-start will move this to In Progress.</span>
+      <span className="text-xs text-yellow-200">{t('task.validating')}</span>
     </div>
   );
 }
@@ -396,6 +398,7 @@ interface TaskCardProps {
 }
 
 function TaskCard({ task, onDragStart, onClick, onMoveStatus, isDragging, mobileMode, portraitMode = true, unreadCount = 0 }: TaskCardProps) {
+  const { t } = useTranslation();
   const priorityStyles = {
     low: 'text-mc-text-secondary',
     normal: 'text-mc-accent',
@@ -445,27 +448,27 @@ function TaskCard({ task, onDragStart, onClick, onMoveStatus, isDragging, mobile
         {isPlanning && (
           <div className={`flex items-center gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-purple-500/10 rounded-md border border-purple-500/20`}>
             <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse flex-shrink-0" />
-            <span className="text-xs text-purple-400 font-medium">Continue planning</span>
+            <span className="text-xs text-purple-400 font-medium">{t('task.continuePlanning')}</span>
           </div>
         )}
 
         {isConvoyActive && (
           <div className={`flex items-center gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-cyan-500/10 rounded-md border border-cyan-500/20`}>
             <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse flex-shrink-0" />
-            <span className="text-xs text-cyan-300 font-medium">Convoy active — sub-tasks running</span>
+            <span className="text-xs text-cyan-300 font-medium">{t('task.convoyActive')}</span>
           </div>
         )}
 
         {isSubtask && (
           <div className={`flex items-center gap-1 ${portraitMode ? 'mb-2' : 'mb-1.5'}`}>
-            <span className="text-[10px] px-1.5 py-0.5 bg-cyan-500/15 text-cyan-400 rounded border border-cyan-500/20">SUB-TASK</span>
+            <span className="text-[10px] px-1.5 py-0.5 bg-cyan-500/15 text-cyan-400 rounded border border-cyan-500/20">{t('task.subTask')}</span>
           </div>
         )}
 
         {isAssigned && dispatchError && (
           <div className={`flex items-start gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-red-500/10 rounded-md border border-red-500/30`}>
             <div className="w-2 h-2 bg-red-400 rounded-full mt-1 flex-shrink-0" />
-            <span className="text-xs text-red-300">Assigned, but blocked: {dispatchError}</span>
+            <span className="text-xs text-red-300">{t('task.assignedButBlocked', { error: dispatchError })}</span>
           </div>
         )}
 
@@ -476,7 +479,7 @@ function TaskCard({ task, onDragStart, onClick, onMoveStatus, isDragging, mobile
         {task.status === 'inbox' && !task.assigned_agent_id && (
           <div className={`flex items-center gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-amber-500/10 rounded-md border border-amber-500/30`}>
             <div className="w-2 h-2 bg-amber-400 rounded-full flex-shrink-0" />
-            <span className="text-xs text-amber-200">Needs agent — assign to start</span>
+            <span className="text-xs text-amber-200">{t('task.needsAgent')}</span>
           </div>
         )}
 
@@ -490,7 +493,7 @@ function TaskCard({ task, onDragStart, onClick, onMoveStatus, isDragging, mobile
         {task.status === 'review' && !dispatchError && (
           <div className={`flex items-center gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-cyan-500/10 rounded-md border border-cyan-500/30`}>
             <div className="w-2 h-2 bg-cyan-400 rounded-full flex-shrink-0" />
-            <span className="text-xs text-cyan-200">In queue — waiting for verification</span>
+            <span className="text-xs text-cyan-200">{t('task.waitingVerification')}</span>
           </div>
         )}
 
@@ -526,7 +529,7 @@ function TaskCard({ task, onDragStart, onClick, onMoveStatus, isDragging, mobile
             className={`w-full min-h-11 rounded-md border border-mc-border bg-mc-bg flex items-center justify-center gap-2 text-mc-text-secondary ${portraitMode ? 'mt-3 text-sm' : 'mt-2 text-xs'}`}
           >
             <ArrowRightLeft className="w-4 h-4" />
-            Move Status
+            {t('task.moveStatus')}
           </button>
         )}
       </div>

@@ -2,6 +2,7 @@
 
 import { MessageSquare, Bot, User } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { UnreadTask } from './ChatWidget';
 
 interface ChatInboxProps {
@@ -21,13 +22,15 @@ const statusColors: Record<string, string> = {
 };
 
 export function ChatInbox({ tasks, onSelectTask }: ChatInboxProps) {
+  const { t } = useTranslation();
+
   if (tasks.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
         <MessageSquare className="w-10 h-10 text-mc-text-secondary/30 mb-3" />
-        <p className="text-sm text-mc-text-secondary">No conversations yet</p>
+        <p className="text-sm text-mc-text-secondary">{t('chat.noConversations')}</p>
         <p className="text-xs text-mc-text-secondary/60 mt-1">
-          Send a message to any task to start a conversation
+          {t('chat.sendMessageHint')}
         </p>
       </div>
     );
@@ -73,7 +76,7 @@ export function ChatInbox({ tasks, onSelectTask }: ChatInboxProps) {
             {/* Meta row */}
             <div className="flex items-center gap-2 mt-1">
               <span className={`text-[10px] px-1.5 py-0.5 rounded ${statusColors[task.task_status] || 'bg-mc-bg-tertiary text-mc-text-secondary'}`}>
-                {task.task_status.replace(/_/g, ' ')}
+                {t(`task.status.${task.task_status}`)}
               </span>
               {task.assigned_agent_name && (
                 <span className="text-[10px] text-mc-text-secondary truncate">

@@ -15,6 +15,7 @@ import { ConvoyTab } from './ConvoyTab';
 import { AgentLiveTab } from './AgentLiveTab';
 import { TaskChatTab } from './TaskChatTab';
 import { WorkspaceTab } from './WorkspaceTab';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Task, TaskPriority, TaskStatus } from '@/lib/types';
 
 type TabType = 'overview' | 'planning' | 'convoy' | 'team' | 'activity' | 'deliverables' | 'images' | 'sessions' | 'workspace' | 'agent-live' | 'chat';
@@ -27,6 +28,7 @@ interface TaskModalProps {
 
 export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
   const { agents, addTask, updateTask, addEvent } = useMissionControl();
+  const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAgentModal, setShowAgentModal] = useState(false);
   const [usePlanningMode, setUsePlanningMode] = useState(false);
@@ -188,22 +190,22 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
   const priorities: TaskPriority[] = ['low', 'normal', 'high', 'urgent'];
 
   const tabs = [
-    { id: 'overview' as TabType, label: 'Overview', icon: null },
-    { id: 'planning' as TabType, label: 'Planning', icon: <ClipboardList className="w-4 h-4" /> },
-    { id: 'convoy' as TabType, label: 'Convoy', icon: <Truck className="w-4 h-4" /> },
-    { id: 'team' as TabType, label: 'Team', icon: <Users className="w-4 h-4" /> },
-    { id: 'activity' as TabType, label: 'Activity', icon: <Activity className="w-4 h-4" /> },
-    { id: 'deliverables' as TabType, label: 'Deliverables', icon: <Package className="w-4 h-4" /> },
-    { id: 'images' as TabType, label: 'Images', icon: <ImageIcon className="w-4 h-4" /> },
-    { id: 'sessions' as TabType, label: 'Sessions', icon: <Bot className="w-4 h-4" /> },
+    { id: 'overview' as TabType, label: t('task.tabs.overview'), icon: null },
+    { id: 'planning' as TabType, label: t('task.tabs.planning'), icon: <ClipboardList className="w-4 h-4" /> },
+    { id: 'convoy' as TabType, label: t('task.tabs.convoy'), icon: <Truck className="w-4 h-4" /> },
+    { id: 'team' as TabType, label: t('task.tabs.team'), icon: <Users className="w-4 h-4" /> },
+    { id: 'activity' as TabType, label: t('task.tabs.activity'), icon: <Activity className="w-4 h-4" /> },
+    { id: 'deliverables' as TabType, label: t('task.tabs.deliverables'), icon: <Package className="w-4 h-4" /> },
+    { id: 'images' as TabType, label: t('task.tabs.images'), icon: <ImageIcon className="w-4 h-4" /> },
+    { id: 'sessions' as TabType, label: t('task.tabs.sessions'), icon: <Bot className="w-4 h-4" /> },
     // Workspace tab — shown when task has workspace isolation
-    ...(task?.workspace_path ? [{ id: 'workspace' as TabType, label: 'Workspace', icon: <HardDrive className="w-4 h-4" /> }] : []),
+    ...(task?.workspace_path ? [{ id: 'workspace' as TabType, label: t('task.tabs.workspace'), icon: <HardDrive className="w-4 h-4" /> }] : []),
     // Chat is always available — messages dispatch the agent if needed
-    { id: 'chat' as TabType, label: 'Chat', icon: <MessageSquare className="w-4 h-4" /> },
+    { id: 'chat' as TabType, label: t('task.tabs.chat'), icon: <MessageSquare className="w-4 h-4" /> },
     // Agent Live only shown when agent is active
     ...(task && ['in_progress', 'convoy_active', 'testing', 'verification'].includes(task.status)
       ? [
-          { id: 'agent-live' as TabType, label: 'Agent Live', icon: <Radio className="w-4 h-4" /> },
+          { id: 'agent-live' as TabType, label: t('task.tabs.agentLive'), icon: <Radio className="w-4 h-4" /> },
         ]
       : []),
   ];
@@ -214,7 +216,7 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-mc-border flex-shrink-0">
           <h2 className="text-lg font-semibold">
-            {task ? task.title : 'Create New Task'}
+            {task ? task.title : t('task.createNewTask')}
           </h2>
           <button
             onClick={onClose}
@@ -251,26 +253,26 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
             <form onSubmit={handleSubmit} className="space-y-4">
           {/* Title */}
           <div>
-            <label className="block text-sm font-medium mb-1">Title</label>
+            <label className="block text-sm font-medium mb-1">{t('task.title')}</label>
             <input
               type="text"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               required
               className="w-full min-h-11 bg-mc-bg border border-mc-border rounded px-3 py-2 text-sm focus:outline-none focus:border-mc-accent"
-              placeholder="What needs to be done?"
+              placeholder={t('task.titlePlaceholder')}
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium mb-1">Description</label>
+            <label className="block text-sm font-medium mb-1">{t('common.description')}</label>
             <textarea
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               rows={3}
               className="w-full bg-mc-bg border border-mc-border rounded px-3 py-2 text-sm focus:outline-none focus:border-mc-accent resize-none"
-              placeholder="Add details..."
+              placeholder={t('task.descriptionPlaceholder')}
             />
           </div>
 
@@ -287,12 +289,10 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
                 <div>
                   <span className="font-medium text-sm flex items-center gap-2">
                     <ClipboardList className="w-4 h-4 text-mc-accent" />
-                    Enable Planning Mode
+                    {t('task.planningMode.enable')}
                   </span>
                   <p className="text-xs text-mc-text-secondary mt-1">
-                    Best for complex projects that need detailed requirements. 
-                    You&apos;ll answer a few questions to define scope, goals, and constraints 
-                    before work begins. Skip this for quick, straightforward tasks.
+                    {t('task.planningMode.description')}
                   </p>
                 </div>
               </label>
@@ -301,7 +301,7 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
 
           {/* Assigned Agent */}
           <div>
-            <label className="block text-sm font-medium mb-1">Assign to</label>
+            <label className="block text-sm font-medium mb-1">{t('task.assignTo')}</label>
             <select
               value={form.assigned_agent_id}
               onChange={(e) => {
@@ -313,14 +313,14 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
               }}
               className="w-full min-h-11 bg-mc-bg border border-mc-border rounded px-3 py-2 text-sm focus:outline-none focus:border-mc-accent"
             >
-              <option value="">Unassigned</option>
+              <option value="">{t('task.unassigned')}</option>
               {agents.map((agent) => (
                 <option key={agent.id} value={agent.id}>
                   {agent.avatar_emoji} {agent.name} - {agent.role}
                 </option>
               ))}
               <option value="__add_new__" className="text-mc-accent">
-                ➕ Add new agent...
+                {t('task.addNewAgent')}
               </option>
             </select>
           </div>
@@ -328,7 +328,7 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
           <div className="grid grid-cols-2 gap-4">
             {/* Priority */}
             <div>
-              <label className="block text-sm font-medium mb-1">Priority</label>
+              <label className="block text-sm font-medium mb-1">{t('task.priority.label')}</label>
               <select
                 value={form.priority}
                 onChange={(e) => setForm({ ...form, priority: e.target.value as TaskPriority })}
@@ -336,7 +336,7 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
               >
                 {priorities.map((p) => (
                   <option key={p} value={p}>
-                    {p.toUpperCase()}
+                    {t(`task.priority.${p}`)}
                   </option>
                 ))}
               </select>
@@ -344,7 +344,7 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
 
             {/* Due Date */}
             <div>
-              <label className="block text-sm font-medium mb-1">Due Date</label>
+              <label className="block text-sm font-medium mb-1">{t('task.dueDate')}</label>
               <input
                 type="datetime-local"
                 value={form.due_date}
@@ -359,7 +359,7 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
             <div className="p-3 bg-mc-bg rounded-lg border border-mc-border">
               <h4 className="text-sm font-medium text-mc-text mb-2 flex items-center gap-2">
                 <ExternalLink className="w-4 h-4" />
-                Pull Request
+                {t('task.pullRequest')}
               </h4>
               <div className="flex items-center gap-3">
                 <a
@@ -458,7 +458,7 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
                     className="min-h-11 flex items-center gap-2 px-3 py-2 text-mc-accent-red hover:bg-mc-accent-red/10 rounded text-sm"
                   >
                     <Trash2 className="w-4 h-4" />
-                    Delete
+                    {t('common.delete')}
                   </button>
                 </>
               )}
@@ -469,7 +469,7 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
                 onClick={onClose}
                 className="min-h-11 px-4 py-2 text-sm text-mc-text-secondary hover:text-mc-text"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               {!task && (
                 <button
@@ -478,7 +478,7 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
                   className="min-h-11 flex items-center gap-2 px-4 py-2 border border-mc-accent text-mc-accent rounded text-sm font-medium hover:bg-mc-accent/10 disabled:opacity-50"
                 >
                   <Plus className="w-4 h-4" />
-                  {isSubmitting ? 'Saving...' : 'Save & New'}
+                  {isSubmitting ? t('common.saving') : t('task.saveAndNew')}
                 </button>
               )}
               <button
@@ -487,7 +487,7 @@ export function TaskModal({ task, onClose, workspaceId }: TaskModalProps) {
                 className="min-h-11 flex items-center gap-2 px-4 py-2 bg-mc-accent text-mc-bg rounded text-sm font-medium hover:bg-mc-accent/90 disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
-                {isSubmitting ? 'Saving...' : 'Save'}
+                {isSubmitting ? t('common.saving') : t('common.save')}
               </button>
             </div>
           </div>

@@ -37,12 +37,12 @@ export async function PATCH(
   
   try {
     const body = await request.json();
-    const { name, description, icon } = body;
+    const { name, description, icon, slug } = body;
     
     const db = getDb();
     
     // Check workspace exists
-    const existing = db.prepare('SELECT * FROM workspaces WHERE id = ?').get(id);
+    const existing = db.prepare('SELECT * FROM workspaces WHERE id = ?').get(id) as { slug: string } | undefined;
     if (!existing) {
       return NextResponse.json({ error: 'Workspace not found' }, { status: 404 });
     }
@@ -62,6 +62,17 @@ export async function PATCH(
     if (icon !== undefined) {
       updates.push('icon = ?');
       values.push(icon);
+    }
+    if (slug !== undefined) {
+      // Check if new slug already exists (excluding current workspace)
+      if (slug && slug.trim()) {
+        const slugExists = db.prepare('SELECT id FROM workspaces WHERE slug = ? AND id != ?').get(slug.trim(), id);
+        if (slugExists) {
+          return NextResponse.json({ error: 'A workspace with this slug already exists' }, { status: 400 });
+        }
+        updates.push('slug = ?');
+        values.push(slug.trim());
+      }
     }
     
     if (updates.length === 0) {

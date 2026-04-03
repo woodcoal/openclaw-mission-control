@@ -86,7 +86,7 @@ export function ProductSettings({ product, onSave }: Props) {
   return (
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-mc-text">Product Settings</h2>
+        <h2 className="text-lg font-semibold text-mc-text">{t('autopilot.productSettings')}</h2>
         <button
           onClick={handleSave}
           disabled={saving || !hasChanges}
@@ -99,7 +99,7 @@ export function ProductSettings({ product, onSave }: Props) {
           }`}
         >
           {saving ? <Loader className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {saved ? 'Saved' : saving ? 'Saving...' : 'Save Changes'}
+          {saved ? t('common.success') : saving ? t('settings.creating') : t('common.save')}
         </button>
       </div>
 
@@ -111,11 +111,11 @@ export function ProductSettings({ product, onSave }: Props) {
 
       {/* Basic Info */}
       <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-4 space-y-4">
-        <h3 className="text-sm font-medium text-mc-text-secondary uppercase tracking-wider">Basic Info</h3>
+        <h3 className="text-sm font-medium text-mc-text-secondary uppercase tracking-wider">{t('autopilot.basicInfo')}</h3>
 
         <div className="flex gap-3">
           <div className="w-16">
-            <label className={labelClass}>Icon</label>
+            <label className={labelClass}>{t('common.icon')}</label>
             <input
               type="text"
               value={form.icon}
@@ -125,42 +125,42 @@ export function ProductSettings({ product, onSave }: Props) {
             />
           </div>
           <div className="flex-1">
-            <label className={labelClass}>Name</label>
+            <label className={labelClass}>{t('common.name')}</label>
             <input
               type="text"
               value={form.name}
               onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
               className={inputClass}
-              placeholder="Product name"
+              placeholder={t('autopilot.namePlaceholder')}
             />
           </div>
         </div>
 
         <div>
-          <label className={labelClass}>Description</label>
+          <label className={labelClass}>{t('common.description')}</label>
           <textarea
             value={form.description}
             onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
             className={`${inputClass} resize-none`}
             rows={3}
-            placeholder="What does this product do?"
+            placeholder={t('autopilot.descPlaceholder')}
           />
         </div>
       </div>
 
       {/* Repository & URLs */}
       <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-4 space-y-4">
-        <h3 className="text-sm font-medium text-mc-text-secondary uppercase tracking-wider">Repository & URLs</h3>
+        <h3 className="text-sm font-medium text-mc-text-secondary uppercase tracking-wider">{t('autopilot.repositoryUrls')}</h3>
 
         <div>
-          <label className={labelClass}>Repository URL</label>
+          <label className={labelClass}>{t('autopilot.repositoryUrl')}</label>
           <div className="flex gap-2">
             <input
               type="url"
               value={form.repo_url}
               onChange={e => setForm(f => ({ ...f, repo_url: e.target.value }))}
               className={`${inputClass} flex-1`}
-              placeholder="https://github.com/org/repo"
+              placeholder={t('autopilot.repoPlaceholder')}
             />
             {form.repo_url && (
               <a
@@ -176,14 +176,14 @@ export function ProductSettings({ product, onSave }: Props) {
         </div>
 
         <div>
-          <label className={labelClass}>Live URL</label>
+          <label className={labelClass}>{t('autopilot.liveUrl')}</label>
           <div className="flex gap-2">
             <input
               type="url"
               value={form.live_url}
               onChange={e => setForm(f => ({ ...f, live_url: e.target.value }))}
               className={`${inputClass} flex-1`}
-              placeholder="https://yourproduct.com"
+              placeholder={t('autopilot.liveUrlPlaceholder')}
             />
             {form.live_url && (
               <a
@@ -199,66 +199,66 @@ export function ProductSettings({ product, onSave }: Props) {
         </div>
 
         <div>
-          <label className={labelClass}>Default Branch</label>
+          <label className={labelClass}>{t('autopilot.defaultBranch')}</label>
           <input
             type="text"
             value={form.default_branch}
             onChange={e => setForm(f => ({ ...f, default_branch: e.target.value }))}
             className={inputClass}
-            placeholder="main"
+            placeholder={t('autopilot.branchPlaceholder')}
           />
         </div>
       </div>
 
       {/* Build Configuration */}
       <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-4 space-y-4">
-        <h3 className="text-sm font-medium text-mc-text-secondary uppercase tracking-wider">Build Configuration</h3>
+        <h3 className="text-sm font-medium text-mc-text-secondary uppercase tracking-wider">{t('autopilot.buildConfig')}</h3>
 
         <div>
-          <label className={labelClass}>Build Mode</label>
+          <label className={labelClass}>{t('autopilot.buildMode')}</label>
           <select
             value={form.build_mode}
             onChange={e => setForm(f => ({ ...f, build_mode: e.target.value as BuildMode }))}
             className={inputClass}
           >
-            <option value="plan_first">Plan First — Agent plans before building</option>
-            <option value="auto_build">Auto Build — Skip planning, build immediately</option>
+            <option value="plan_first">{t('autopilot.buildModePlanFirst')}</option>
+            <option value="auto_build">{t('autopilot.buildModeAutoBuild')}</option>
           </select>
         </div>
 
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className={labelClass}>Cost Cap / Task ($)</label>
+            <label className={labelClass}>{t('autopilot.costCapTask')}</label>
             <input
               type="number"
               value={form.cost_cap_per_task}
               onChange={e => setForm(f => ({ ...f, cost_cap_per_task: e.target.value }))}
               className={inputClass}
-              placeholder="No limit"
+              placeholder={t('autopilot.noLimitPlaceholder')}
               min={0}
               step={0.5}
             />
           </div>
           <div>
-            <label className={labelClass}>Cost Cap / Month ($)</label>
+            <label className={labelClass}>{t('autopilot.costCapMonth')}</label>
             <input
               type="number"
               value={form.cost_cap_monthly}
               onChange={e => setForm(f => ({ ...f, cost_cap_monthly: e.target.value }))}
               className={inputClass}
-              placeholder="No limit"
+              placeholder={t('autopilot.noLimitPlaceholder')}
               min={0}
               step={1}
             />
           </div>
           <div>
-            <label className={labelClass}>Batch Review Threshold</label>
+            <label className={labelClass}>{t('autopilot.batchThreshold')}</label>
             <input
               type="number"
               value={form.batch_review_threshold}
               onChange={e => setForm(f => ({ ...f, batch_review_threshold: Number(e.target.value) || 10 }))}
               className={inputClass}
-              placeholder="10"
+              placeholder={t('autopilot.thresholdPlaceholder')}
               min={1}
               max={100}
               step={1}

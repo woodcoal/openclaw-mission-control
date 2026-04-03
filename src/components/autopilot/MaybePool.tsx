@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { IdeaCard } from './IdeaCard';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Idea, MaybePoolEntry } from '@/lib/types';
 
 interface MaybePoolProps {
@@ -10,6 +11,7 @@ interface MaybePoolProps {
 }
 
 export function MaybePool({ productId }: MaybePoolProps) {
+  const { t } = useTranslation();
   const [entries, setEntries] = useState<(MaybePoolEntry & { idea: Idea })[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -47,7 +49,7 @@ export function MaybePool({ productId }: MaybePoolProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-mc-text">Maybe Pool ({entries.length})</h3>
+        <h3 className="font-semibold text-mc-text">{t('autopilot.maybePool', { n: entries.length })}</h3>
         <button
           onClick={handleEvaluate}
           className="min-h-11 px-4 rounded-lg border border-mc-border text-mc-text-secondary hover:bg-mc-bg-tertiary flex items-center gap-2 text-sm"
@@ -58,9 +60,9 @@ export function MaybePool({ productId }: MaybePoolProps) {
       </div>
 
       {loading ? (
-        <div className="text-mc-text-secondary animate-pulse">Loading...</div>
+        <div className="text-mc-text-secondary animate-pulse">{t('common.loading')}</div>
       ) : entries.length === 0 ? (
-        <div className="text-center py-12 text-mc-text-secondary">No ideas in the maybe pool</div>
+        <div className="text-center py-12 text-mc-text-secondary">{t('autopilot.noMaybePool')}</div>
       ) : (
         <div className="space-y-4">
           {entries.map(entry => (

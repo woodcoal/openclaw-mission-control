@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Play, Pause, RefreshCw, Truck, CheckCircle2, XCircle, Clock, ChevronDown, ChevronRight } from 'lucide-react';
 import { DependencyGraph } from './DependencyGraph';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Convoy, ConvoySubtask, Task, ConvoyStatus } from '@/lib/types';
 
 interface ConvoyTabProps {
@@ -34,6 +35,7 @@ interface ProgressData {
 }
 
 export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
+  const { t } = useTranslation();
   const [convoy, setConvoy] = useState<ConvoyData | null>(null);
   const [progress, setProgress] = useState<ProgressData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -171,7 +173,7 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
   };
 
   if (loading) {
-    return <div className="text-center py-8 text-mc-text-secondary text-sm">Loading convoy...</div>;
+    return <div className="text-center py-8 text-mc-text-secondary text-sm">{t('convoy.loading')}</div>;
   }
 
   const handleAIDecompose = async () => {
@@ -205,7 +207,7 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
           <div className="text-center py-8">
             <Truck className="w-10 h-10 text-mc-text-secondary mx-auto mb-3" />
             <p className="text-sm text-mc-text-secondary mb-4">
-              Break this task into parallel sub-tasks for faster completion
+              {t('convoy.intro')}
             </p>
             <div className="flex flex-col sm:flex-row gap-2 justify-center">
               <button
@@ -213,7 +215,7 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
                 className="inline-flex items-center gap-2 px-4 py-2 bg-mc-accent text-mc-bg rounded text-sm font-medium hover:bg-mc-accent/90"
               >
                 <Plus className="w-4 h-4" />
-                Manual Decomposition
+                {t('convoy.manualDecomposition')}
               </button>
               <button
                 onClick={handleAIDecompose}
@@ -223,12 +225,12 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
                 {isSubmitting ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    Analyzing...
+                    {t('convoy.analyzing')}
                   </>
                 ) : (
                   <>
                     <Truck className="w-4 h-4" />
-                    AI Decomposition
+                    {t('convoy.aiDecomposition')}
                   </>
                 )}
               </button>
@@ -241,7 +243,7 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
           </div>
         ) : (
           <div className="space-y-4">
-            <h3 className="text-sm font-medium">Define Sub-Tasks</h3>
+            <h3 className="text-sm font-medium">{t('convoy.defineSubtasks')}</h3>
             {newSubtasks.map((st, i) => (
               <div key={i} className="space-y-2 p-3 bg-mc-bg rounded-lg border border-mc-border">
                 <input
@@ -252,7 +254,7 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
                     copy[i] = { ...copy[i], title: e.target.value };
                     setNewSubtasks(copy);
                   }}
-                  placeholder={`Sub-task ${i + 1} title`}
+                  placeholder={t('convoy.subtaskPlaceholder', { n: i + 1 })}
                   className="w-full min-h-10 bg-mc-bg-secondary border border-mc-border rounded px-3 py-2 text-sm focus:outline-none focus:border-mc-accent"
                 />
                 <textarea
@@ -262,7 +264,7 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
                     copy[i] = { ...copy[i], description: e.target.value };
                     setNewSubtasks(copy);
                   }}
-                  placeholder="Description (optional)"
+                  placeholder={t('convoy.descPlaceholder')}
                   rows={2}
                   className="w-full bg-mc-bg-secondary border border-mc-border rounded px-3 py-2 text-sm focus:outline-none focus:border-mc-accent resize-none"
                 />
@@ -272,7 +274,7 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
               onClick={() => setNewSubtasks([...newSubtasks, { title: '', description: '' }])}
               className="text-sm text-mc-accent hover:underline"
             >
-              + Add another sub-task
+              {t('convoy.addSubtask')}
             </button>
 
             {error && (
@@ -286,14 +288,14 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
                 onClick={() => { setShowCreateForm(false); setNewSubtasks([{ title: '', description: '' }]); }}
                 className="px-4 py-2 text-sm text-mc-text-secondary hover:text-mc-text"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={handleCreateConvoy}
                 disabled={isSubmitting || newSubtasks.every(s => !s.title.trim())}
                 className="px-4 py-2 bg-mc-accent text-mc-bg rounded text-sm font-medium hover:bg-mc-accent/90 disabled:opacity-50"
               >
-                {isSubmitting ? 'Creating...' : 'Create Convoy'}
+                {isSubmitting ? t('convoy.creating') : t('convoy.createConvoy')}
               </button>
             </div>
           </div>
@@ -318,7 +320,7 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Truck className="w-5 h-5 text-cyan-400" />
-          <span className="font-medium text-sm">Convoy</span>
+          <span className="font-medium text-sm">{t('convoy.title')}</span>
           <span className={`text-xs px-2 py-0.5 rounded border ${convoyStatusColor[convoy.status] || ''}`}>
             {convoy.status.toUpperCase()}
           </span>
@@ -326,20 +328,20 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
         <div className="flex gap-1">
           {convoy.status === 'active' && (
             <>
-              <button onClick={handleDispatchAll} className="p-1.5 rounded hover:bg-mc-bg-tertiary text-mc-accent" title="Dispatch ready sub-tasks">
+              <button onClick={handleDispatchAll} className="p-1.5 rounded hover:bg-mc-bg-tertiary text-mc-accent" title={t('convoy.dispatchReady')}>
                 <Play className="w-4 h-4" />
               </button>
-              <button onClick={() => handleUpdateStatus('paused')} className="p-1.5 rounded hover:bg-mc-bg-tertiary text-yellow-400" title="Pause convoy">
+              <button onClick={() => handleUpdateStatus('paused')} className="p-1.5 rounded hover:bg-mc-bg-tertiary text-yellow-400" title={t('convoy.pause')}>
                 <Pause className="w-4 h-4" />
               </button>
             </>
           )}
           {convoy.status === 'paused' && (
-            <button onClick={() => handleUpdateStatus('active')} className="p-1.5 rounded hover:bg-mc-bg-tertiary text-mc-accent" title="Resume convoy">
+            <button onClick={() => handleUpdateStatus('active')} className="p-1.5 rounded hover:bg-mc-bg-tertiary text-mc-accent" title={t('convoy.resume')}>
               <Play className="w-4 h-4" />
             </button>
           )}
-          <button onClick={loadConvoy} className="p-1.5 rounded hover:bg-mc-bg-tertiary text-mc-text-secondary" title="Refresh">
+          <button onClick={loadConvoy} className="p-1.5 rounded hover:bg-mc-bg-tertiary text-mc-text-secondary" title={t('common.refresh')}>
             <RefreshCw className="w-4 h-4" />
           </button>
         </div>
@@ -348,14 +350,14 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
       {/* Progress bar */}
       <div>
         <div className="flex items-center justify-between text-xs text-mc-text-secondary mb-1">
-          <span>{progress?.completed || 0} of {progress?.total || 0} complete</span>
+          <span>{t('convoy.progressText', { completed: progress?.completed || 0, total: progress?.total || 0 })}</span>
           <span>{pct}%</span>
         </div>
         <div className="w-full h-2 bg-mc-bg-tertiary rounded-full overflow-hidden">
           <div className="h-full bg-cyan-400 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
         </div>
         {(progress?.failed || 0) > 0 && (
-          <div className="text-xs text-red-400 mt-1">{progress!.failed} failed</div>
+          <div className="text-xs text-red-400 mt-1">{t('convoy.failedText', { failed: progress!.failed })}</div>
         )}
       </div>
 
@@ -367,7 +369,7 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
 
       {/* Sub-task list */}
       <div className="space-y-1">
-        <h4 className="text-xs font-medium uppercase text-mc-text-secondary mb-2">Sub-Tasks</h4>
+        <h4 className="text-xs font-medium uppercase text-mc-text-secondary mb-2">{t('convoy.subtasks')}</h4>
         {(progress?.subtasks || []).map((st) => (
           <div key={st.id} className="bg-mc-bg rounded-lg border border-mc-border/50">
             <button
@@ -377,13 +379,13 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
               {expandedSubtasks.has(st.id) ? <ChevronDown className="w-3.5 h-3.5 text-mc-text-secondary" /> : <ChevronRight className="w-3.5 h-3.5 text-mc-text-secondary" />}
               {getStatusIcon(st.status)}
               <span className="flex-1 truncate">{st.title}</span>
-              <span className="text-xs text-mc-text-secondary capitalize">{st.status?.replace('_', ' ')}</span>
+              <span className="text-xs text-mc-text-secondary capitalize">{t(`task.status.${st.status}` as any) || st.status?.replace('_', ' ')}</span>
             </button>
             {expandedSubtasks.has(st.id) && (
               <div className="px-3 pb-3 pl-10 text-xs text-mc-text-secondary space-y-1">
-                <div>Task ID: <span className="font-mono text-mc-text">{st.task_id}</span></div>
+                <div>{t('convoy.taskId')}: <span className="font-mono text-mc-text">{st.task_id}</span></div>
                 {st.depends_on && st.depends_on.length > 0 && (
-                  <div>Depends on: {st.depends_on.join(', ')}</div>
+                  <div>{t('convoy.dependsOn')} {st.depends_on.join(', ')}</div>
                 )}
               </div>
             )}
@@ -411,14 +413,14 @@ export function ConvoyTab({ taskId, taskTitle, taskStatus }: ConvoyTabProps) {
             onClick={handleDeleteConvoy}
             className="text-xs text-red-400 hover:text-red-300"
           >
-            Cancel Convoy
+            {t('convoy.cancelConvoy')}
           </button>
           <button
             onClick={handleDispatchAll}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-mc-accent text-mc-bg rounded text-xs font-medium hover:bg-mc-accent/90"
           >
             <Play className="w-3.5 h-3.5" />
-            Dispatch Ready
+            {t('convoy.dispatchReady')}
           </button>
         </div>
       )}

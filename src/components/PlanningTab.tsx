@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { CheckCircle, Circle, Lock, AlertCircle, Loader2, X } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface PlanningOption {
   id: string;
@@ -49,6 +50,7 @@ interface PlanningTabProps {
 }
 
 export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
+  const { t } = useTranslation();
   const [state, setState] = useState<PlanningState | null>(null);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
@@ -446,7 +448,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
     return (
       <div className="flex items-center justify-center p-8">
         <Loader2 className="w-6 h-6 animate-spin text-mc-accent" />
-        <span className="ml-2 text-mc-text-secondary">Loading planning state...</span>
+        <span className="ml-2 text-mc-text-secondary">{t('planning.loading')}</span>
       </div>
     );
   }
@@ -458,11 +460,11 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-green-400">
             <Lock className="w-5 h-5" />
-            <span className="font-medium">Planning Complete</span>
+            <span className="font-medium">{t('planning.complete')}</span>
           </div>
           {state.dispatchError && (
             <div className="text-right">
-              <span className="text-sm text-amber-400">⚠️ Dispatch Failed</span>
+              <span className="text-sm text-amber-400">{t('planning.dispatchFailed')}</span>
             </div>
           )}
         </div>
@@ -473,7 +475,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
             <div className="flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
               <div className="flex-1">
-                <p className="text-amber-400 text-sm font-medium mb-2">Task dispatch failed</p>
+                <p className="text-amber-400 text-sm font-medium mb-2">{t('planning.taskDispatchFailed')}</p>
                 <p className="text-amber-300 text-xs mb-3">{state.dispatchError}</p>
                 <div className="flex items-center gap-2">
                   <button
@@ -484,17 +486,17 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
                     {retryingDispatch ? (
                       <>
                         <Loader2 className="w-3 h-3 animate-spin" />
-                        Retrying...
+                        {t('planning.retrying')}
                       </>
                     ) : (
                       <>
                         <CheckCircle className="w-3 h-3" />
-                        Retry Dispatch
+                        {t('planning.retryDispatch')}
                       </>
                     )}
                   </button>
                   <span className="text-amber-400 text-xs">
-                    This will attempt to assign the task to an agent
+                    {t('planning.retryHelp')}
                   </span>
                 </div>
               </div>
@@ -509,7 +511,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
           
           {state.spec.deliverables?.length > 0 && (
             <div className="mb-3">
-              <h4 className="text-sm font-medium mb-1">Deliverables:</h4>
+              <h4 className="text-sm font-medium mb-1">{t('planning.deliverables')}</h4>
               <ul className="list-disc list-inside text-sm text-mc-text-secondary">
                 {state.spec.deliverables.map((d, i) => (
                   <li key={i}>{d}</li>
@@ -520,7 +522,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
           
           {state.spec.success_criteria?.length > 0 && (
             <div>
-              <h4 className="text-sm font-medium mb-1">Success Criteria:</h4>
+              <h4 className="text-sm font-medium mb-1">{t('planning.successCriteria')}</h4>
               <ul className="list-disc list-inside text-sm text-mc-text-secondary">
                 {state.spec.success_criteria.map((c, i) => (
                   <li key={i}>{c}</li>
@@ -533,7 +535,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
         {/* Generated Agents */}
         {state.agents && state.agents.length > 0 && (
           <div>
-            <h3 className="font-medium mb-2">Agents Created:</h3>
+            <h3 className="font-medium mb-2">{t('planning.agentsCreated')}</h3>
             <div className="space-y-2">
               {state.agents.map((agent, i) => (
                 <div key={i} className="bg-mc-bg border border-mc-border rounded-lg p-3 flex items-center gap-3">
@@ -556,10 +558,9 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
     return (
       <div className="flex flex-col items-center justify-center p-8 space-y-4">
         <div className="text-center">
-          <h3 className="text-lg font-medium mb-2">Start Planning</h3>
+          <h3 className="text-lg font-medium mb-2">{t('planning.startTitle')}</h3>
           <p className="text-mc-text-secondary text-sm max-w-md">
-            I&apos;ll ask you a few questions to understand exactly what you need. 
-            All questions are multiple choice — just click to answer.
+            {t('planning.startDesc')}
           </p>
         </div>
         
@@ -578,10 +579,10 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
           {starting ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
-              Starting...
+              {t('planning.starting')}
             </>
           ) : (
-            <>📋 Start Planning</>
+            <>📋 {t('planning.startButton')}</>
           )}
         </button>
       </div>
@@ -595,7 +596,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
       <div className="p-4 border-b border-mc-border flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm text-mc-text-secondary">
           <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
-          <span>Planning in progress...</span>
+          <span>{t('planning.inProgress')}</span>
         </div>
         <button
           onClick={cancelPlanning}
@@ -605,12 +606,12 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
           {canceling ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Canceling...
+              {t('planning.canceling')}
             </>
           ) : (
             <>
               <X className="w-4 h-4" />
-              Cancel
+              {t('common.cancel')}
             </>
           )}
         </button>
@@ -663,7 +664,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
                           type="text"
                           value={otherText}
                           onChange={(e) => setOtherText(e.target.value)}
-                          placeholder="Please specify..."
+                          placeholder={t('planning.pleaseSpecify')}
                           className="w-full bg-mc-bg border border-mc-border rounded px-3 py-2 text-sm focus:outline-none focus:border-mc-accent"
                           disabled={submitting}
                         />
@@ -702,7 +703,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
                             : 'text-red-400 hover:text-red-300'
                         }`}
                       >
-                        {submitting ? 'Retrying...' : 'Retry'}
+                        {submitting ? t('planning.retrying') : t('planning.retry')}
                       </button>
                     )}
                   </div>
@@ -720,10 +721,10 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
                 {submitting ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    Sending...
+                    {t('planning.sending')}
                   </>
                 ) : (
-                  'Continue →'
+                  t('planning.continue')
                 )}
               </button>
 
@@ -731,7 +732,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
               {isSubmittingAnswer && !submitting && (
                 <div className="mt-4 flex items-center justify-center gap-2 text-sm text-mc-text-secondary">
                   <Loader2 className="w-4 h-4 animate-spin text-mc-accent" />
-                  <span>Waiting for response...</span>
+                  <span>{t('planning.waitingResponse')}</span>
                 </div>
               )}
             </div>
@@ -742,9 +743,9 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
               {stalePlanning ? (
                 <>
                   <AlertCircle className="w-8 h-8 text-amber-400 mx-auto mb-3" />
-                  <p className="text-amber-300 font-medium mb-2">Planning appears stuck</p>
+                  <p className="text-amber-300 font-medium mb-2">{t('planning.stuckTitle')}</p>
                   <p className="text-mc-text-secondary text-sm mb-4 max-w-sm">
-                    The orchestrator hasn&apos;t responded in a while. This can happen when the completion message was processed but the dispatch didn&apos;t fire.
+                    {t('planning.stuckDesc')}
                   </p>
                   <div className="flex items-center justify-center gap-3">
                     <button
@@ -755,12 +756,12 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
                       {forceCompleting ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          Processing...
+                          {t('planning.processing')}
                         </>
                       ) : (
                         <>
                           <CheckCircle className="w-4 h-4" />
-                          Force Complete &amp; Dispatch
+                          {t('planning.forceComplete')}
                         </>
                       )}
                     </button>
@@ -769,7 +770,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
                       disabled={canceling}
                       className="px-4 py-2 text-mc-text-secondary hover:text-mc-accent-red text-sm rounded-lg border border-mc-border hover:border-mc-accent-red/30"
                     >
-                      Cancel Planning
+                      {t('planning.cancelPlanning')}
                     </button>
                   </div>
                 </>
@@ -777,7 +778,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
                 <>
                   <Loader2 className="w-8 h-8 animate-spin text-mc-accent mx-auto mb-2" />
                   <p className="text-mc-text-secondary">
-                    {isWaitingForResponse ? 'Waiting for response...' : 'Waiting for next question...'}
+                    {isWaitingForResponse ? t('planning.waitingResponse') : t('planning.waiting')}
                   </p>
                 </>
               )}
@@ -790,7 +791,7 @@ export function PlanningTab({ taskId, onSpecLocked }: PlanningTabProps) {
       {state?.messages && state.messages.length > 0 && (
         <details className="border-t border-mc-border">
           <summary className="p-3 text-sm text-mc-text-secondary cursor-pointer hover:bg-mc-bg-tertiary">
-            View conversation ({state.messages.length} messages)
+            {t('planning.viewConversation', { count: state.messages.length })}
           </summary>
           <div className="p-3 space-y-2 max-h-48 overflow-y-auto bg-mc-bg">
             {state.messages.map((msg, i) => (

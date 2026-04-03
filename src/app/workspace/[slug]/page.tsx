@@ -9,8 +9,10 @@ import { AgentsSidebar } from '@/components/AgentsSidebar';
 import { MissionQueue } from '@/components/MissionQueue';
 import { LiveFeed } from '@/components/LiveFeed';
 import { SSEDebugPanel } from '@/components/SSEDebugPanel';
+import { EditWorkspaceModal } from '@/components/EditWorkspaceModal';
 import { useMissionControl } from '@/lib/store';
 import { useSSE } from '@/hooks/useSSE';
+import { useTranslation } from '@/hooks/useTranslation';
 import { debug } from '@/lib/debug';
 import type { Task, Workspace } from '@/lib/types';
 
@@ -20,12 +22,14 @@ export default function WorkspacePage() {
   const params = useParams();
   const slug = params.slug as string;
 
+  const { t } = useTranslation();
   const { setAgents, setTasks, setEvents, setIsOnline, setIsLoading, isLoading } = useMissionControl();
 
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [mobileTab, setMobileTab] = useState<MobileTab>('queue');
   const [isPortrait, setIsPortrait] = useState(true);
+  const [showEditWorkspace, setShowEditWorkspace] = useState(false);
 
   useSSE();
 
@@ -206,7 +210,7 @@ export default function WorkspacePage() {
 
   return (
     <div className="h-screen flex flex-col bg-mc-bg overflow-hidden">
-      <Header workspace={workspace} isPortrait={isPortrait} />
+      <Header workspace={workspace} isPortrait={isPortrait} onEditWorkspace={() => setShowEditWorkspace(true)} />
 
       <div className="hidden lg:flex flex-1 overflow-hidden">
         <AgentsSidebar workspaceId={workspace.id} />
@@ -232,7 +236,7 @@ export default function WorkspacePage() {
                 <LiveFeed mobileMode isPortrait />
               </div>
             )}
-            {mobileTab === 'settings' && <MobileSettingsPanel workspace={workspace} />}
+            {mobileTab === 'settings' && <MobileSettingsPanel workspace={workspace} onEdit={() => setShowEditWorkspace(true)} />}
           </>
         ) : (
           <div className="h-full p-3 grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-3">
@@ -260,8 +264,8 @@ export default function WorkspacePage() {
               </div>
 
               <div className="min-h-0 flex-1">
-                {mobileTab === 'settings' ? (
-                  <MobileSettingsPanel workspace={workspace} denseLandscape />
+                  {mobileTab === 'settings' ? (
+                    <MobileSettingsPanel workspace={workspace} denseLandscape onEdit={() => setShowEditWorkspace(true)} />
                 ) : mobileTab === 'agents' ? (
                   <AgentsSidebar workspaceId={workspace.id} mobileMode isPortrait={false} />
                 ) : (
@@ -285,6 +289,15 @@ export default function WorkspacePage() {
       )}
 
       <SSEDebugPanel />
+
+      {/* Edit Workspace Modal */}
+      {showEditWorkspace && workspace && (
+        <EditWorkspaceModal
+          workspace={workspace}
+          onClose={() => setShowEditWorkspace(false)}
+          onUpdated={(updated) => setWorkspace(updated)}
+        />
+      )}
     </div>
   );
 }
@@ -303,12 +316,13 @@ function MobileTabButton({ label, active, icon, onClick }: { label: string; acti
   );
 }
 
-function MobileSettingsPanel({ workspace, denseLandscape = false }: { workspace: Workspace; denseLandscape?: boolean }) {
+function MobileSettingsPanel({ workspace, denseLandscape = false, onEdit }: { workspace: Workspace; denseLandscape?: boolean; onEdit?: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className={`h-full overflow-y-auto ${denseLandscape ? 'p-0 pb-[env(safe-area-inset-bottom)]' : 'p-3 pb-[calc(1rem+env(safe-area-inset-bottom))]'}`}>
       <div className="space-y-3">
         <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-4">
-          <div className="text-sm text-mc-text-secondary mb-2">Current workspace</div>
+          <div className="text-sm text-mc-text-secondary mb-2">{t('workspace.currentWorkspace')}</div>
           <div className="flex items-center gap-2 text-base font-medium">
             <span>{workspace.icon}</span>
             <span>{workspace.name}</span>
@@ -316,18 +330,22 @@ function MobileSettingsPanel({ workspace, denseLandscape = false }: { workspace:
           <div className="text-xs text-mc-text-secondary mt-1">/{workspace.slug}</div>
         </div>
 
+        {onEdit && (
+          <button
+            onClick={onEdit}
+            className="w-full min-h-11 px-4 rounded-lg border border-mc-border bg-mc-bg-secondary flex items-center justify-between text-sm"
+          >
+            <span className="flex items-center gap-2">
+              <SettingsIcon className="w-4 h-4" />
+              {t('workspace.editWorkspace')}
+            </span>
+          </button>
+        )}
 
         <Link href={`/workspace/${workspace.slug}/activity`} className="w-full min-h-11 px-4 rounded-lg border border-mc-border bg-mc-bg-secondary flex items-center justify-between text-sm">
           <span className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4" />
-            Agent Activity Dashboard
-          </span>
-          <ExternalLink className="w-4 h-4 text-mc-text-secondary" />
-        </Link>
-        <Link href="/settings" className="w-full min-h-11 px-4 rounded-lg border border-mc-border bg-mc-bg-secondary flex items-center justify-between text-sm">
-          <span className="flex items-center gap-2">
-            <SettingsIcon className="w-4 h-4" />
-            Open Mission Control Settings
+            {t('agent.agentActivity')}
           </span>
           <ExternalLink className="w-4 h-4 text-mc-text-secondary" />
         </Link>
@@ -335,7 +353,7 @@ function MobileSettingsPanel({ workspace, denseLandscape = false }: { workspace:
         <Link href="/" className="w-full min-h-11 px-4 rounded-lg border border-mc-border bg-mc-bg-secondary flex items-center justify-between text-sm">
           <span className="flex items-center gap-2">
             <Home className="w-4 h-4" />
-            Back to Workspaces
+            {t('common.allWorkspaces')}
           </span>
           <ExternalLink className="w-4 h-4 text-mc-text-secondary" />
         </Link>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Check, Rocket, Search, Loader, AlertTriangle, FileText, Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslation } from '@/hooks/useTranslation';
 
 type Step = 'basics' | 'program' | 'schedule' | 'done';
 
@@ -18,6 +19,7 @@ function isValidUrl(str: string): boolean {
 
 export default function NewProductPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [step, setStep] = useState<Step>('basics');
   const [saving, setSaving] = useState(false);
   const [scanningRepo, setScanningRepo] = useState(false);
@@ -190,7 +192,7 @@ export default function NewProductPage() {
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <Rocket className="w-5 h-5 text-mc-accent-cyan" />
-            <h1 className="text-lg font-bold text-mc-text">New Product</h1>
+            <h1 className="text-lg font-bold text-mc-text">{t('autopilot.newProduct')}</h1>
           </div>
         </div>
       </header>
@@ -215,23 +217,23 @@ export default function NewProductPage() {
         {step === 'basics' && (
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-mc-text mb-2">Product Name *</label>
+              <label className="block text-sm font-medium text-mc-text mb-2">{t('autopilot.productNameRequired')}</label>
               <input
                 type="text"
                 value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                 className="w-full bg-mc-bg-tertiary border border-mc-border rounded-lg px-4 py-3 text-mc-text focus:outline-none focus:border-mc-accent"
-                placeholder="My Product"
+                placeholder={t('autopilot.productNamePlaceholder')}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-mc-text mb-2">Description</label>
+              <label className="block text-sm font-medium text-mc-text mb-2">{t('common.description')}</label>
               <textarea
                 value={form.description}
                 onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                 className="w-full bg-mc-bg-tertiary border border-mc-border rounded-lg px-4 py-3 text-mc-text focus:outline-none focus:border-mc-accent resize-none"
                 rows={3}
-                placeholder="What does this product do?"
+                placeholder={t('autopilot.productDescPlaceholder')}
               />
               {(form.repo_url || form.live_url) && (
                 <div className="mt-2">
@@ -241,7 +243,7 @@ export default function NewProductPage() {
                     className="inline-flex items-center gap-2 px-3 py-1.5 text-xs bg-mc-bg-tertiary border border-mc-border rounded-lg text-mc-text-secondary hover:text-mc-accent hover:border-mc-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     {generatingDesc ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                    {generatingDesc ? 'Generating...' : 'Auto-generate from repo & site'}
+                    {generatingDesc ? t('autopilot.generating') : t('autopilot.autoGenerate')}
                   </button>
                   {descError && (
                     <p className="text-[11px] text-red-400 mt-1">{descError}</p>
@@ -258,7 +260,7 @@ export default function NewProductPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-mc-text mb-2">Repo URL</label>
+                <label className="block text-sm font-medium text-mc-text mb-2">{t('autopilot.repositoryUrl')}</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -266,13 +268,13 @@ export default function NewProductPage() {
                     onChange={e => setForm(f => ({ ...f, repo_url: e.target.value }))}
                     onBlur={() => { if (form.repo_url) validateRepoUrl(form.repo_url); }}
                     className="flex-1 bg-mc-bg-tertiary border border-mc-border rounded-lg px-4 py-3 text-mc-text text-sm focus:outline-none focus:border-mc-accent"
-                    placeholder="https://github.com/..."
+                    placeholder={t('autopilot.repoUrlPlaceholder')}
                   />
                   <button
                     onClick={() => handleScan(form.repo_url, 'repo')}
                     disabled={!isValidUrl(form.repo_url) || scanningRepo}
                     className="shrink-0 px-3 py-3 bg-mc-bg-tertiary border border-mc-border rounded-lg text-mc-text-secondary hover:text-mc-text hover:border-mc-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                    title="Scan repo — auto-fill name & description from README"
+                    title={t('autopilot.scanRepoHint')}
                   >
                     {scanningRepo ? <Loader className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                   </button>
@@ -281,54 +283,54 @@ export default function NewProductPage() {
                   <p className="text-[11px] text-amber-400 mt-1.5">{repoWarning}</p>
                 )}
                 <p className="text-[11px] text-mc-text-secondary mt-1.5">
-                  Scan repo to auto-fill name & description from README
+                  {t('autopilot.scanRepoHint')}
                 </p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-mc-text mb-2">Live URL</label>
+                <label className="block text-sm font-medium text-mc-text mb-2">{t('autopilot.liveUrl')}</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={form.live_url}
                     onChange={e => setForm(f => ({ ...f, live_url: e.target.value }))}
                     className="flex-1 bg-mc-bg-tertiary border border-mc-border rounded-lg px-4 py-3 text-mc-text text-sm focus:outline-none focus:border-mc-accent"
-                    placeholder="https://..."
+                    placeholder={t('autopilot.liveUrlPlaceholder')}
                   />
                   <button
                     onClick={() => handleScan(form.live_url, 'site')}
                     disabled={!isValidUrl(form.live_url) || scanningSite}
                     className="shrink-0 px-3 py-3 bg-mc-bg-tertiary border border-mc-border rounded-lg text-mc-text-secondary hover:text-mc-text hover:border-mc-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                    title="Scan site — auto-fill name & description from website"
+                    title={t('autopilot.scanSiteHint')}
                   >
                     {scanningSite ? <Loader className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                   </button>
                 </div>
                 <p className="text-[11px] text-mc-text-secondary mt-1.5">
-                  Scan site to auto-fill name & description from website
+                  {t('autopilot.scanSiteHint')}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-mc-text mb-2">When ideas are approved</label>
+                <label className="block text-sm font-medium text-mc-text mb-2">{t('autopilot.whenApproved')}</label>
                 <select
                   value={form.build_mode}
                   onChange={e => setForm(f => ({ ...f, build_mode: e.target.value as 'plan_first' | 'auto_build' }))}
                   className="w-full bg-mc-bg-tertiary border border-mc-border rounded-lg px-4 py-3 text-mc-text text-sm focus:outline-none focus:border-mc-accent"
                 >
-                  <option value="plan_first">Plan first — send to planning queue</option>
-                  <option value="auto_build">Auto-build — dispatch to builder immediately</option>
+                  <option value="plan_first">{t('autopilot.buildModePlanFirst')}</option>
+                  <option value="auto_build">{t('autopilot.buildModeAutoBuild')}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-mc-text mb-2">Default Branch</label>
+                <label className="block text-sm font-medium text-mc-text mb-2">{t('autopilot.defaultBranch')}</label>
                 <input
                   type="text"
                   value={form.default_branch}
                   onChange={e => setForm(f => ({ ...f, default_branch: e.target.value }))}
                   className="w-full bg-mc-bg-tertiary border border-mc-border rounded-lg px-4 py-3 text-mc-text text-sm focus:outline-none focus:border-mc-accent"
-                  placeholder="main"
+                  placeholder={t('autopilot.branchPlaceholder')}
                 />
               </div>
             </div>
@@ -337,8 +339,7 @@ export default function NewProductPage() {
               <div className="flex items-start gap-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
                 <AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
                 <p className="text-sm text-amber-300">
-                  Without a repository, Autopilot can research and generate ideas but agents
-                  won&apos;t be able to build features or create pull requests.
+                  {t('autopilot.noRepoWarning')}
                 </p>
               </div>
             )}
@@ -348,7 +349,7 @@ export default function NewProductPage() {
               disabled={!form.name.trim() || saving}
               className="w-full min-h-11 bg-mc-accent text-white rounded-lg font-medium hover:bg-mc-accent/90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              {saving ? 'Creating...' : 'Next: Product Program'}
+              {saving ? t('autopilot.creating') : t('autopilot.nextProductProgram')}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -357,9 +358,9 @@ export default function NewProductPage() {
         {step === 'program' && (
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-mc-text mb-2">Product Program</label>
+              <label className="block text-sm font-medium text-mc-text mb-2">{t('autopilot.productProgram')}</label>
               <p className="text-sm text-mc-text-secondary mb-4">
-                This document instructs the research and ideation agents. Describe your product, target users, priorities, and what you want the agents to focus on.
+                {t('autopilot.productProgramHint')}
               </p>
               {form.repo_url && (
                 <div className="mb-4">
@@ -369,7 +370,7 @@ export default function NewProductPage() {
                     className="inline-flex items-center gap-2 px-3 py-2 text-sm bg-mc-bg-tertiary border border-mc-border rounded-lg text-mc-text-secondary hover:text-mc-text hover:border-mc-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     {importingReadme ? <Loader className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
-                    {importingReadme ? 'Importing...' : 'Import from README.md'}
+                    {importingReadme ? t('autopilot.importing') : t('autopilot.importReadme')}
                   </button>
                   {importError && (
                     <p className="text-[11px] text-red-400 mt-1.5">{importError}</p>
@@ -381,7 +382,7 @@ export default function NewProductPage() {
                 onChange={e => setForm(f => ({ ...f, product_program: e.target.value }))}
                 className="w-full bg-mc-bg-tertiary border border-mc-border rounded-lg px-4 py-3 text-mc-text font-mono text-sm focus:outline-none focus:border-mc-accent resize-none"
                 rows={20}
-                placeholder={`# Product Program: ${form.name}\n\n## Purpose\nWhat this product does and who it's for.\n\n## Target Users\nWho uses this and what problems they have.\n\n## Priorities\nWhat matters most — growth, stability, features, UX, performance, etc.\n\n## Research Directives\nSpecific areas to focus research on.\n\n## Exclusions\nThings you do NOT want suggested.`}
+                placeholder={t('autopilot.programPlaceholder')}
               />
             </div>
             <div className="flex gap-3">
@@ -389,14 +390,14 @@ export default function NewProductPage() {
                 onClick={() => setStep('schedule')}
                 className="flex-1 min-h-11 border border-mc-border text-mc-text-secondary rounded-lg hover:bg-mc-bg-tertiary"
               >
-                Skip for now
+                {t('autopilot.skipForNow')}
               </button>
               <button
                 onClick={handleSaveProgram}
                 disabled={saving}
                 className="flex-1 min-h-11 bg-mc-accent text-white rounded-lg font-medium hover:bg-mc-accent/90 disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {saving ? 'Saving...' : 'Next: Schedules'}
+                {saving ? t('autopilot.saving') : t('autopilot.nextSchedules')}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -406,22 +407,22 @@ export default function NewProductPage() {
         {step === 'schedule' && (
           <div className="space-y-6">
             <div className="bg-mc-bg-secondary border border-mc-border rounded-xl p-6">
-              <h3 className="font-semibold text-mc-text mb-4">Default Schedules</h3>
+              <h3 className="font-semibold text-mc-text mb-4">{t('autopilot.defaultSchedules')}</h3>
               <p className="text-sm text-mc-text-secondary mb-6">
-                These schedules run automatically. You can customize them later in product settings.
+                {t('autopilot.defaultSchedulesHint')}
               </p>
               <div className="space-y-3 text-sm">
                 <div className="flex items-center justify-between py-2 border-b border-mc-border">
-                  <span className="text-mc-text">Research + Ideation</span>
-                  <span className="text-mc-text-secondary font-mono">Daily at 11pm</span>
+                  <span className="text-mc-text">{t('autopilot.researchIdeation')}</span>
+                  <span className="text-mc-text-secondary font-mono">{t('autopilot.scheduleDaily')}</span>
                 </div>
                 <div className="flex items-center justify-between py-2 border-b border-mc-border">
-                  <span className="text-mc-text">Maybe Re-evaluation</span>
-                  <span className="text-mc-text-secondary font-mono">Weekly (Monday 10am)</span>
+                  <span className="text-mc-text">{t('autopilot.maybeReevaluation')}</span>
+                  <span className="text-mc-text-secondary font-mono">{t('autopilot.scheduleWeekly')}</span>
                 </div>
                 <div className="flex items-center justify-between py-2">
-                  <span className="text-mc-text">Preference Update</span>
-                  <span className="text-mc-text-secondary font-mono">Weekly (Monday 9am)</span>
+                  <span className="text-mc-text">{t('autopilot.preferenceUpdate')}</span>
+                  <span className="text-mc-text-secondary font-mono">{t('autopilot.scheduleWeekly9am')}</span>
                 </div>
               </div>
             </div>
@@ -430,7 +431,7 @@ export default function NewProductPage() {
               className="w-full min-h-11 bg-mc-accent text-white rounded-lg font-medium hover:bg-mc-accent/90 flex items-center justify-center gap-2"
             >
               <Check className="w-4 h-4" />
-              Go to Product Dashboard
+              {t('autopilot.goToProductDashboard')}
             </button>
           </div>
         )}

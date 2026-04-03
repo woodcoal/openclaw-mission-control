@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Send, Check, Loader, MessageSquare } from 'lucide-react';
 import { MentionInput } from './MentionInput';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { TaskNote } from '@/lib/types';
 
 interface ChatConversationProps {
@@ -11,6 +12,7 @@ interface ChatConversationProps {
 }
 
 export function ChatConversation({ taskId, onMarkRead }: ChatConversationProps) {
+  const { t } = useTranslation();
   const [notes, setNotes] = useState<TaskNote[]>([]);
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
@@ -91,9 +93,9 @@ export function ChatConversation({ taskId, onMarkRead }: ChatConversationProps) 
         {notes.length === 0 && !waiting && (
           <div className="text-center py-8">
             <MessageSquare className="w-7 h-7 text-mc-text-secondary mx-auto mb-2 opacity-40" />
-            <p className="text-mc-text-secondary text-xs">No messages yet</p>
+            <p className="text-mc-text-secondary text-xs">{t('chat.noMessages')}</p>
             <p className="text-mc-text-secondary/50 text-[10px] mt-1">
-              Send a message — it dispatches automatically
+              {t('chat.sendHelp')}
             </p>
           </div>
         )}
@@ -109,12 +111,12 @@ export function ChatConversation({ taskId, onMarkRead }: ChatConversationProps) 
               }`}>
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <span className="text-[10px] font-medium text-mc-text-secondary">
-                    {isAgent ? 'Agent' : 'You'}
+                    {isAgent ? t('chat.agent') : t('chat.you')}
                   </span>
                   {!isAgent && note.status === 'pending' && (
                     <span className="flex items-center gap-0.5 text-[10px] text-amber-400">
                       <Loader className="w-2.5 h-2.5 animate-spin" />
-                      Sending
+                      {t('chat.sending')}
                     </span>
                   )}
                   {!isAgent && note.status === 'delivered' && (
@@ -135,7 +137,7 @@ export function ChatConversation({ taskId, onMarkRead }: ChatConversationProps) 
         {waiting && (
           <div className="mr-6">
             <div className="bg-green-500/10 border border-green-500/20 rounded-lg px-2.5 py-1.5 inline-flex items-center gap-1.5">
-              <span className="text-[10px] font-medium text-mc-text-secondary">Agent</span>
+              <span className="text-[10px] font-medium text-mc-text-secondary">{t('chat.agent')}</span>
               <div className="flex gap-0.5">
                 <span className="w-1 h-1 bg-green-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                 <span className="w-1 h-1 bg-green-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
@@ -157,7 +159,7 @@ export function ChatConversation({ taskId, onMarkRead }: ChatConversationProps) 
           onChange={setMessage}
           onSend={() => handleSend()}
           sending={sending}
-          placeholder="Message the agent... (@ to mention, / for commands)"
+          placeholder={t('chat.inputPlaceholder')}
           onSlashCommand={(cmd) => {
             window.dispatchEvent(new CustomEvent('commandpalette:open', { detail: { filter: cmd, taskId } }));
           }}

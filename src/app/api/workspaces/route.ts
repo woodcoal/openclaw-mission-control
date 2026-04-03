@@ -7,10 +7,38 @@ export const dynamic = 'force-dynamic';
 
 // Helper to generate slug from name
 function generateSlug(name: string): string {
-  return name
+  const slug = name
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+  return slug;
+}
+
+// Generate random slug if name-based slug is empty
+function generateRandomSlug(): string {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let slug = '';
+  for (let i = 0; i < 8; i++) {
+    slug += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return slug;
+}
+
+// Generate unique slug with fallback to random
+function generateUniqueSlug(name: string, db: ReturnType<typeof getDb>): string {
+  let slug = generateSlug(name) || generateRandomSlug();
+  
+  // If slug already exists, add suffix
+  let counter = 1;
+  let baseSlug = slug;
+  while (db.prepare('SELECT id FROM workspaces WHERE slug = ?').get(slug)) {
+    slug = `${baseSlug}-${counter}`;
+    counter++;
+  }
+  
+  return slug;
 }
 
 // GET /api/workspaces - List all workspaces with stats
@@ -61,6 +89,7 @@ export async function GET(request: NextRequest) {
           id: workspace.id,
           name: workspace.name,
           slug: workspace.slug,
+          description: workspace.description,
           icon: workspace.icon,
           taskCounts: counts,
           agentCount: agentCount.count
@@ -82,7 +111,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, description, icon } = body;
+    const { name, description, icon, slug: customSlug } = body;
 
     if (!name || typeof name !== 'string' || name.trim().length === 0) {
       return NextResponse.json({ error: 'Name is required' }, { status: 400 });
@@ -90,12 +119,19 @@ export async function POST(request: NextRequest) {
 
     const db = getDb();
     const id = crypto.randomUUID();
-    const slug = generateSlug(name);
     
-    // Check if slug already exists
-    const existing = db.prepare('SELECT id FROM workspaces WHERE slug = ?').get(slug);
-    if (existing) {
-      return NextResponse.json({ error: 'A workspace with this name already exists' }, { status: 400 });
+    // Use custom slug if provided, otherwise generate unique slug
+    let slug = customSlug?.trim() ? customSlug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') : '';
+    
+    // If no custom slug or it's empty, generate from name with fallback to random
+    if (!slug) {
+      slug = generateUniqueSlug(name, db);
+    } else {
+      // Check if custom slug already exists
+      const existing = db.prepare('SELECT id FROM workspaces WHERE slug = ?').get(slug);
+      if (existing) {
+        return NextResponse.json({ error: 'A workspace with this slug already exists' }, { status: 400 });
+      }
     }
 
     db.prepare(`

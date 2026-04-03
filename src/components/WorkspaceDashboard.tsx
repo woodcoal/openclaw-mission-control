@@ -1,14 +1,20 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, ArrowRight, Folder, Users, CheckSquare, Trash2, AlertTriangle, Activity, Rocket } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Plus, ArrowRight, Folder, Users, CheckSquare, Trash2, AlertTriangle, Activity, Rocket, Settings, Pencil, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import type { WorkspaceStats } from '@/lib/types';
+import { useTranslation } from '@/hooks/useTranslation';
+import { EditWorkspaceModal } from '@/components/EditWorkspaceModal';
 
 export function WorkspaceDashboard() {
+  const router = useRouter();
+  const { t } = useTranslation();
   const [workspaces, setWorkspaces] = useState<WorkspaceStats[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingWorkspace, setEditingWorkspace] = useState<WorkspaceStats | null>(null);
 
   useEffect(() => {
     loadWorkspaces();
@@ -33,11 +39,11 @@ export function WorkspaceDashboard() {
       <div className="min-h-screen bg-mc-bg flex items-center justify-center">
         <div className="text-center">
           <div className="text-4xl mb-4 animate-pulse">🦞</div>
-          <p className="text-mc-text-secondary">Loading workspaces...</p>
+          <p className="text-mc-text-secondary">{t('common.loading')}</p>
         </div>
       </div>
-    );
-  }
+  );
+}
 
   return (
     <div className="min-h-screen bg-mc-bg">
@@ -47,7 +53,7 @@ export function WorkspaceDashboard() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="text-2xl">🦞</span>
-              <h1 className="text-xl font-bold">Mission Control</h1>
+              <h1 className="text-xl font-bold">{t('common.appName')}</h1>
             </div>
             <div className="flex items-center gap-2">
               <Link
@@ -55,21 +61,28 @@ export function WorkspaceDashboard() {
                 className="min-h-11 px-4 rounded-lg border border-mc-border bg-mc-bg text-mc-text-secondary hover:text-mc-text hover:bg-mc-bg-tertiary flex items-center gap-2 text-sm"
               >
                 <Rocket className="w-4 h-4" />
-                Autopilot
+                {t('nav.autopilot')}
               </Link>
               <Link
                 href="/activity"
                 className="min-h-11 px-4 rounded-lg border border-mc-border bg-mc-bg text-mc-text-secondary hover:text-mc-text hover:bg-mc-bg-tertiary flex items-center gap-2 text-sm"
               >
                 <Activity className="w-4 h-4" />
-                Activity Dashboard
+                {t('nav.activity')}
               </Link>
+              <button
+                onClick={() => router.push('/settings')}
+                className="min-h-11 px-4 rounded-lg border border-mc-border bg-mc-bg text-mc-text-secondary hover:text-mc-text hover:bg-mc-bg-tertiary flex items-center gap-2 text-sm"
+              >
+                <Settings className="w-4 h-4" />
+                {t('common.settings')}
+              </button>
               <button
                 onClick={() => setShowCreateModal(true)}
                 className="min-h-11 flex items-center gap-2 px-4 bg-mc-accent text-mc-bg rounded-lg font-medium hover:bg-mc-accent/90"
               >
                 <Plus className="w-4 h-4" />
-                New Workspace
+                {t('workspace.createWorkspace')}
               </button>
             </div>
           </div>
@@ -79,24 +92,24 @@ export function WorkspaceDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="mb-8">
-          <h2 className="text-2xl font-bold mb-2">All Workspaces</h2>
+          <h2 className="text-2xl font-bold mb-2">{t('workspace.title')}</h2>
           <p className="text-mc-text-secondary">
-            Select a workspace to view its mission queue and agents
+            {t('workspace.subtitle')}
           </p>
         </div>
 
         {workspaces.length === 0 ? (
           <div className="text-center py-16">
             <Folder className="w-16 h-16 mx-auto text-mc-text-secondary mb-4" />
-            <h3 className="text-lg font-medium mb-2">No workspaces yet</h3>
+            <h3 className="text-lg font-medium mb-2">{t('workspace.noWorkspaces')}</h3>
             <p className="text-mc-text-secondary mb-6">
-              Create your first workspace to get started
+              {t('workspace.createFirst')}
             </p>
             <button
               onClick={() => setShowCreateModal(true)}
               className="px-6 py-3 bg-mc-accent text-mc-bg rounded-lg font-medium hover:bg-mc-accent/90"
             >
-              Create Workspace
+              {t('workspace.createWorkspace')}
             </button>
           </div>
         ) : (
@@ -106,6 +119,7 @@ export function WorkspaceDashboard() {
                 key={workspace.id} 
                 workspace={workspace} 
                 onDelete={(id) => setWorkspaces(workspaces.filter(w => w.id !== id))}
+                onEdit={(ws) => setEditingWorkspace(ws)}
               />
             ))}
             
@@ -117,7 +131,7 @@ export function WorkspaceDashboard() {
               <div className="w-12 h-12 rounded-full bg-mc-bg-tertiary flex items-center justify-center">
                 <Plus className="w-6 h-6 text-mc-text-secondary" />
               </div>
-              <span className="text-mc-text-secondary font-medium">Add Workspace</span>
+              <span className="text-mc-text-secondary font-medium">{t('workspace.createWorkspace')}</span>
             </button>
           </div>
         )}
@@ -133,11 +147,24 @@ export function WorkspaceDashboard() {
           }}
         />
       )}
+
+      {/* Edit Modal */}
+      {editingWorkspace && (
+        <EditWorkspaceModal 
+          workspace={editingWorkspace}
+          onClose={() => setEditingWorkspace(null)}
+          onUpdated={(updated) => {
+            setWorkspaces(workspaces.map(w => w.id === updated.id ? { ...w, ...updated } : w));
+            setEditingWorkspace(null);
+          }}
+        />
+      )}
     </div>
   );
 }
 
-function WorkspaceCard({ workspace, onDelete }: { workspace: WorkspaceStats; onDelete: (id: string) => void }) {
+function WorkspaceCard({ workspace, onDelete, onEdit }: { workspace: WorkspaceStats; onDelete: (id: string) => void; onEdit: (ws: WorkspaceStats) => void }) {
+  const { t } = useTranslation();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -151,10 +178,10 @@ function WorkspaceCard({ workspace, onDelete }: { workspace: WorkspaceStats; onD
         onDelete(workspace.id);
       } else {
         const data = await res.json();
-        alert(data.error || 'Failed to delete workspace');
+        alert(data.error || t('errors.deleteFailed'));
       }
     } catch {
-      alert('Failed to delete workspace');
+      alert(t('errors.deleteFailed'));
     } finally {
       setDeleting(false);
       setShowDeleteConfirm(false);
@@ -176,6 +203,17 @@ function WorkspaceCard({ workspace, onDelete }: { workspace: WorkspaceStats; onD
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onEdit(workspace);
+              }}
+              className="p-1.5 rounded hover:bg-mc-accent/20 text-mc-text-secondary hover:text-mc-accent transition-colors opacity-0 group-hover:opacity-100"
+              title="Edit workspace"
+            >
+              <Pencil className="w-4 h-4" />
+            </button>
             {workspace.id !== 'default' && (
               <button
                 onClick={(e) => {
@@ -197,11 +235,11 @@ function WorkspaceCard({ workspace, onDelete }: { workspace: WorkspaceStats; onD
         <div className="flex items-center gap-4 text-sm text-mc-text-secondary mt-4">
           <div className="flex items-center gap-1">
             <CheckSquare className="w-4 h-4" />
-            <span>{workspace.taskCounts.total} tasks</span>
+            <span>{workspace.taskCounts.total} {t('workspace.tasks').toLowerCase()}</span>
           </div>
           <div className="flex items-center gap-1">
             <Users className="w-4 h-4" />
-            <span>{workspace.agentCount} agents</span>
+            <span>{workspace.agentCount} {t('workspace.agents').toLowerCase()}</span>
           </div>
           {(workspace.taskCounts.convoy_active || 0) > 0 && (
             <div className="flex items-center gap-1 text-cyan-400">
@@ -222,13 +260,13 @@ function WorkspaceCard({ workspace, onDelete }: { workspace: WorkspaceStats; onD
               <AlertTriangle className="w-6 h-6 text-mc-accent-red" />
             </div>
             <div>
-              <h3 className="font-semibold text-lg">Delete Workspace</h3>
-              <p className="text-sm text-mc-text-secondary">This action cannot be undone</p>
+              <h3 className="font-semibold text-lg">{t('common.delete')} {t('nav.workspaces')}</h3>
+              <p className="text-sm text-mc-text-secondary">{t('common.confirm')}</p>
             </div>
           </div>
           
           <p className="text-mc-text-secondary mb-6">
-            Are you sure you want to delete <strong>{workspace.name}</strong>? 
+            {t('common.confirm')} delete <strong>{workspace.name}</strong>? 
             {workspace.taskCounts.total > 0 && (
               <span className="block mt-2 text-mc-accent-red">
                 ⚠️ This workspace has {workspace.taskCounts.total} task(s). Delete them first.
@@ -241,14 +279,14 @@ function WorkspaceCard({ workspace, onDelete }: { workspace: WorkspaceStats; onD
               onClick={() => setShowDeleteConfirm(false)}
               className="px-4 py-2 text-mc-text-secondary hover:text-mc-text"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               onClick={handleDelete}
               disabled={deleting || workspace.taskCounts.total > 0 || workspace.agentCount > 0}
               className="px-4 py-2 bg-mc-accent-red text-white rounded-lg font-medium hover:bg-mc-accent-red/90 disabled:opacity-50"
             >
-              {deleting ? 'Deleting...' : 'Delete Workspace'}
+              {deleting ? t('common.loading') : t('common.delete')}
             </button>
           </div>
         </div>
@@ -259,12 +297,22 @@ function WorkspaceCard({ workspace, onDelete }: { workspace: WorkspaceStats; onD
 }
 
 function CreateWorkspaceModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('📁');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showAllIcons, setShowAllIcons] = useState(false);
 
-  const icons = ['📁', '💼', '🏢', '🚀', '💡', '🎯', '📊', '🔧', '🌟', '🏠'];
+  const icons = [
+    '📁', '💼', '🏢', '🚀', '💡', '🎯', '📊', '🔧', '🌟', '🏠',
+    '🌍', '🎨', '💻', '📱', '🎮', '🎵', '🌈', '🔥', '⚡', '💎',
+    '🎪', '🎭', '🎬', '📚', '🧪', '🎓', '🏆', '🎖️', '🌱', '🍀',
+    '🌸', '🌺', '🦁', '🐼', '🦊', '🐉', '🌊', '⛰️', '🛸', '🪐',
+    '💰', '📈', '🛒', '💳', '🔐', '🗄️', '📅', '⏰'
+  ];
+
+  const displayedIcons = showAllIcons ? icons : icons.slice(0, 16);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -284,10 +332,10 @@ function CreateWorkspaceModal({ onClose, onCreated }: { onClose: () => void; onC
         onCreated();
       } else {
         const data = await res.json();
-        setError(data.error || 'Failed to create workspace');
+        setError(data.error || t('errors.saveFailed'));
       }
     } catch {
-      setError('Failed to create workspace');
+      setError(t('errors.saveFailed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -297,15 +345,15 @@ function CreateWorkspaceModal({ onClose, onCreated }: { onClose: () => void; onC
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-3 sm:p-4">
       <div className="bg-mc-bg-secondary border border-mc-border rounded-t-xl sm:rounded-xl w-full max-w-md pb-[env(safe-area-inset-bottom)] sm:pb-0">
         <div className="p-6 border-b border-mc-border">
-          <h2 className="text-lg font-semibold">Create New Workspace</h2>
+          <h2 className="text-lg font-semibold">{t('workspace.newWorkspace')}</h2>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Icon selector */}
           <div>
-            <label className="block text-sm font-medium mb-2">Icon</label>
+            <label className="block text-sm font-medium mb-2">{t('workspace.icon')}</label>
             <div className="flex flex-wrap gap-2">
-              {icons.map((i) => (
+              {displayedIcons.map((i) => (
                 <button
                   key={i}
                   type="button"
@@ -320,11 +368,20 @@ function CreateWorkspaceModal({ onClose, onCreated }: { onClose: () => void; onC
                 </button>
               ))}
             </div>
+            {icons.length > 16 && (
+              <button
+                type="button"
+                onClick={() => setShowAllIcons(!showAllIcons)}
+                className="mt-2 text-sm text-mc-text-secondary hover:text-mc-accent"
+              >
+                {showAllIcons ? '收起' : `显示更多 (${icons.length - 16})`}
+              </button>
+            )}
           </div>
 
           {/* Name input */}
           <div>
-            <label className="block text-sm font-medium mb-2">Name</label>
+            <label className="block text-sm font-medium mb-2">{t('workspace.workspaceName')}</label>
             <input
               type="text"
               value={name}
@@ -345,14 +402,14 @@ function CreateWorkspaceModal({ onClose, onCreated }: { onClose: () => void; onC
               onClick={onClose}
               className="px-4 py-2 text-mc-text-secondary hover:text-mc-text"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={!name.trim() || isSubmitting}
               className="px-6 py-2 bg-mc-accent text-mc-bg rounded-lg font-medium hover:bg-mc-accent/90 disabled:opacity-50"
             >
-              {isSubmitting ? 'Creating...' : 'Create Workspace'}
+              {isSubmitting ? t('common.loading') : t('workspace.createWorkspace')}
             </button>
           </div>
         </form>

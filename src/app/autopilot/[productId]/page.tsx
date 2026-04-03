@@ -14,6 +14,7 @@ import { CostDashboard } from '@/components/costs/CostDashboard';
 import { ActivityPanel } from '@/components/autopilot/ActivityPanel';
 import { openErrorReport } from '@/components/ErrorReportModal';
 import { useToast } from '@/components/Toast';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Product } from '@/lib/types';
 
 type Tab = 'swipe' | 'ideas' | 'research' | 'build' | 'costs' | 'program' | 'maybe';
@@ -21,6 +22,7 @@ type PipelineState = 'idle' | 'researching' | 'ideating' | 'done' | 'error';
 
 export default function ProductDashboardPage() {
   const { productId } = useParams<{ productId: string }>();
+  const { t } = useTranslation();
   const [product, setProduct] = useState<Product | null>(null);
   const [tab, setTab] = useState<Tab>('swipe');
   const [loading, setLoading] = useState(true);
@@ -186,13 +188,13 @@ export default function ProductDashboardPage() {
   }
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: 'swipe', label: 'Swipe', icon: <Play className="w-4 h-4" /> },
-    { id: 'ideas', label: 'Ideas', icon: <Lightbulb className="w-4 h-4" /> },
-    { id: 'research', label: 'Research', icon: <Layers className="w-4 h-4" /> },
-    { id: 'build', label: 'Build Queue', icon: <Layers className="w-4 h-4" /> },
-    { id: 'maybe', label: 'Maybe', icon: <Layers className="w-4 h-4" /> },
-    { id: 'costs', label: 'Costs', icon: <BarChart3 className="w-4 h-4" /> },
-    { id: 'program', label: 'Program', icon: <FileText className="w-4 h-4" /> },
+    { id: 'swipe', label: t('autopilot.tabSwipe'), icon: <Play className="w-4 h-4" /> },
+    { id: 'ideas', label: t('autopilot.tabIdeas'), icon: <Lightbulb className="w-4 h-4" /> },
+    { id: 'research', label: t('autopilot.tabResearch'), icon: <Layers className="w-4 h-4" /> },
+    { id: 'build', label: t('autopilot.tabBuildQueue'), icon: <Layers className="w-4 h-4" /> },
+    { id: 'maybe', label: t('autopilot.tabMaybe'), icon: <Layers className="w-4 h-4" /> },
+    { id: 'costs', label: t('autopilot.tabCosts'), icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'program', label: t('autopilot.tabProgram'), icon: <FileText className="w-4 h-4" /> },
   ];
 
   return (
@@ -226,19 +228,19 @@ export default function ProductDashboardPage() {
               {(pipeline === 'idle' || pipeline === 'done' || pipeline === 'error') && (
                 <>
                   <Zap className="w-4 h-4" />
-                  Run Now
+                  {t('autopilot.runNow')}
                 </>
               )}
               {pipeline === 'researching' && (
                 <>
                   <Loader className="w-4 h-4 animate-spin" />
-                  Researching...
+                  {t('autopilot.researching')}
                 </>
               )}
               {pipeline === 'ideating' && (
                 <>
                   <Loader className="w-4 h-4 animate-spin" />
-                  Generating ideas...
+                  {t('autopilot.generatingIdeas')}
                 </>
               )}
             </button>
@@ -250,10 +252,10 @@ export default function ProductDashboardPage() {
                 <button
                   onClick={() => openErrorReport({ errorType: 'autopilot_pipeline', errorMessage: pipelineError, productId })}
                   className="flex items-center gap-1 text-xs text-amber-400 hover:text-amber-300 transition-colors"
-                  title="Report this issue"
+                  title={t('common.reportIssue')}
                 >
                   <AlertTriangle size={12} />
-                  Report
+                  {t('common.reportIssue')}
                 </button>
               </div>
             )}
@@ -262,12 +264,12 @@ export default function ProductDashboardPage() {
               className="min-h-11 px-4 rounded-lg bg-mc-accent text-white hover:bg-mc-accent/90 flex items-center gap-2 text-sm font-medium"
             >
               <Rocket className="w-4 h-4" />
-              Full Screen Swipe
+              {t('autopilot.fullScreenSwipe')}
             </Link>
             <button
               onClick={openSettings}
               className="min-h-11 w-11 rounded-lg bg-mc-bg-tertiary border border-mc-border text-mc-text-secondary hover:text-mc-text flex items-center justify-center"
-              title="Product Settings"
+              title={t('autopilot.productSettings')}
             >
               <Settings className="w-5 h-5" />
             </button>
@@ -317,7 +319,7 @@ export default function ProductDashboardPage() {
           <div className="absolute inset-0 bg-black/60" onClick={() => setShowSettings(false)} />
           <div className="relative bg-mc-bg-secondary border border-mc-border rounded-xl w-full max-w-lg mx-4 max-h-[85vh] overflow-y-auto">
             <div className="sticky top-0 bg-mc-bg-secondary border-b border-mc-border px-5 py-4 flex items-center justify-between rounded-t-xl">
-              <h2 className="text-lg font-semibold text-mc-text">Product Settings</h2>
+              <h2 className="text-lg font-semibold text-mc-text">{t('autopilot.productSettings')}</h2>
               <button onClick={() => setShowSettings(false)} className="text-mc-text-secondary hover:text-mc-text">
                 <X className="w-5 h-5" />
               </button>
@@ -330,7 +332,7 @@ export default function ProductDashboardPage() {
 
               <div className="flex gap-3">
                 <div className="w-16">
-                  <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">Icon</label>
+                  <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">{t('common.icon')}</label>
                   <input
                     type="text"
                     value={settingsForm.icon || ''}
@@ -340,7 +342,7 @@ export default function ProductDashboardPage() {
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">Name</label>
+                  <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">{t('common.name')}</label>
                   <input
                     type="text"
                     value={settingsForm.name || ''}
@@ -351,7 +353,7 @@ export default function ProductDashboardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">Description</label>
+                <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">{t('common.description')}</label>
                 <textarea
                   value={settingsForm.description || ''}
                   onChange={e => setSettingsForm(f => ({ ...f, description: e.target.value }))}
@@ -361,14 +363,14 @@ export default function ProductDashboardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">Repository URL</label>
+                <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">{t('autopilot.repositoryUrl')}</label>
                 <div className="flex gap-2">
                   <input
                     type="url"
                     value={settingsForm.repo_url || ''}
                     onChange={e => setSettingsForm(f => ({ ...f, repo_url: e.target.value }))}
                     className="flex-1 bg-mc-bg border border-mc-border rounded-lg px-3 py-2 text-sm text-mc-text focus:outline-none focus:border-mc-accent"
-                    placeholder="https://github.com/org/repo"
+                    placeholder={t('autopilot.repoPlaceholder')}
                   />
                   {settingsForm.repo_url && (
                     <a href={settingsForm.repo_url} target="_blank" rel="noopener noreferrer"
@@ -380,14 +382,14 @@ export default function ProductDashboardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">Live URL</label>
+                <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">{t('autopilot.liveUrl')}</label>
                 <div className="flex gap-2">
                   <input
                     type="url"
                     value={settingsForm.live_url || ''}
                     onChange={e => setSettingsForm(f => ({ ...f, live_url: e.target.value }))}
                     className="flex-1 bg-mc-bg border border-mc-border rounded-lg px-3 py-2 text-sm text-mc-text focus:outline-none focus:border-mc-accent"
-                    placeholder="https://yourproduct.com"
+                    placeholder={t('autopilot.liveUrlPlaceholder')}
                   />
                   {settingsForm.live_url && (
                     <a href={settingsForm.live_url} target="_blank" rel="noopener noreferrer"
@@ -400,24 +402,24 @@ export default function ProductDashboardPage() {
 
               <div className="flex gap-3">
                 <div className="flex-1">
-                  <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">Default Branch</label>
+                  <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">{t('autopilot.defaultBranch')}</label>
                   <input
                     type="text"
                     value={settingsForm.default_branch || ''}
                     onChange={e => setSettingsForm(f => ({ ...f, default_branch: e.target.value }))}
                     className="w-full bg-mc-bg border border-mc-border rounded-lg px-3 py-2 text-sm text-mc-text focus:outline-none focus:border-mc-accent"
-                    placeholder="main"
+                    placeholder={t('autopilot.branchPlaceholder')}
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">Build Mode</label>
+                  <label className="block text-xs font-medium text-mc-text-secondary uppercase tracking-wider mb-1">{t('autopilot.buildMode')}</label>
                   <select
                     value={settingsForm.build_mode || 'plan_first'}
                     onChange={e => setSettingsForm(f => ({ ...f, build_mode: e.target.value }))}
                     className="w-full bg-mc-bg border border-mc-border rounded-lg px-3 py-2 text-sm text-mc-text focus:outline-none focus:border-mc-accent"
                   >
-                    <option value="plan_first">Plan First</option>
-                    <option value="auto_build">Auto Build</option>
+                    <option value="plan_first">{t('autopilot.buildModePlanFirst')}</option>
+                    <option value="auto_build">{t('autopilot.buildModeAutoBuild')}</option>
                   </select>
                 </div>
               </div>
@@ -428,7 +430,7 @@ export default function ProductDashboardPage() {
                 onClick={() => setShowSettings(false)}
                 className="min-h-9 px-4 rounded-lg text-sm text-mc-text-secondary hover:text-mc-text"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={saveSettings}
@@ -440,7 +442,7 @@ export default function ProductDashboardPage() {
                 }`}
               >
                 {settingsSaving ? <Loader className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                {settingsSaved ? 'Saved' : settingsSaving ? 'Saving...' : 'Save'}
+                {settingsSaved ? t('common.success') : settingsSaving ? t('common.saving') : t('common.save')}
               </button>
             </div>
           </div>

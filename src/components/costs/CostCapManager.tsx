@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { CostCap } from '@/lib/types';
 
 interface CostCapManagerProps {
@@ -10,6 +11,7 @@ interface CostCapManagerProps {
 }
 
 export function CostCapManager({ workspaceId, productId }: CostCapManagerProps) {
+  const { t } = useTranslation();
   const [caps, setCaps] = useState<CostCap[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -64,7 +66,7 @@ export function CostCapManager({ workspaceId, productId }: CostCapManagerProps) 
   return (
     <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-5 space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-mc-text text-sm">Cost Caps</h3>
+        <h3 className="font-semibold text-mc-text text-sm">{t('cost.caps')}</h3>
         <button
           onClick={() => setShowCreate(!showCreate)}
           className="text-xs px-3 py-1.5 rounded bg-mc-accent/20 text-mc-accent hover:bg-mc-accent/30 flex items-center gap-1"
@@ -76,7 +78,7 @@ export function CostCapManager({ workspaceId, productId }: CostCapManagerProps) 
       {showCreate && (
         <div className="flex items-end gap-3 p-3 bg-mc-bg rounded-lg">
           <div className="flex-1">
-            <label className="block text-xs text-mc-text-secondary mb-1">Type</label>
+            <label className="block text-xs text-mc-text-secondary mb-1">{t('cost.type')}</label>
             <select
               value={newCap.cap_type}
               onChange={e => setNewCap(n => ({ ...n, cap_type: e.target.value }))}
@@ -88,7 +90,7 @@ export function CostCapManager({ workspaceId, productId }: CostCapManagerProps) 
             </select>
           </div>
           <div className="flex-1">
-            <label className="block text-xs text-mc-text-secondary mb-1">Limit (USD)</label>
+            <label className="block text-xs text-mc-text-secondary mb-1">{t('cost.limit')}</label>
             <input
               type="number"
               value={newCap.limit_usd}
@@ -108,9 +110,9 @@ export function CostCapManager({ workspaceId, productId }: CostCapManagerProps) 
       )}
 
       {loading ? (
-        <div className="text-sm text-mc-text-secondary animate-pulse">Loading...</div>
+        <div className="text-sm text-mc-text-secondary animate-pulse">{t('common.loading')}</div>
       ) : caps.length === 0 ? (
-        <div className="text-sm text-mc-text-secondary">No cost caps configured</div>
+        <div className="text-sm text-mc-text-secondary">{t('cost.noCapsConfigured')}</div>
       ) : (
         <div className="space-y-2">
           {caps.map(cap => {

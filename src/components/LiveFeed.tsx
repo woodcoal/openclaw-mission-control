@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ChevronRight, ChevronLeft, Clock } from 'lucide-react';
 import { useMissionControl } from '@/lib/store';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Event } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -14,6 +15,7 @@ interface LiveFeedProps {
 }
 
 export function LiveFeed({ mobileMode = false, isPortrait = true }: LiveFeedProps) {
+  const { t } = useTranslation();
   const { events } = useMissionControl();
   const [filter, setFilter] = useState<FeedFilter>('all');
   const [isMinimized, setIsMinimized] = useState(false);
@@ -27,6 +29,12 @@ export function LiveFeed({ mobileMode = false, isPortrait = true }: LiveFeedProp
     if (filter === 'agents') return ['agent_joined', 'agent_status_changed', 'message_sent'].includes(event.type);
     return true;
   });
+
+  const filterLabels: Record<FeedFilter, string> = {
+    all: 'All',
+    tasks: t('workspace.tasks'),
+    agents: t('workspace.agents'),
+  };
 
   return (
     <aside
@@ -45,7 +53,7 @@ export function LiveFeed({ mobileMode = false, isPortrait = true }: LiveFeedProp
               {effectiveMinimized ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
           )}
-          {!effectiveMinimized && <span className="text-sm font-medium uppercase tracking-wider">Live Feed</span>}
+          {!effectiveMinimized && <span className="text-sm font-medium uppercase tracking-wider">{t('liveFeed.title')}</span>}
         </div>
 
         {!effectiveMinimized && (
@@ -58,7 +66,7 @@ export function LiveFeed({ mobileMode = false, isPortrait = true }: LiveFeedProp
                   filter === tab ? 'bg-mc-accent text-mc-bg font-medium' : 'text-mc-text-secondary hover:bg-mc-bg-tertiary'
                 }`}
               >
-                {tab}
+                {filterLabels[tab]}
               </button>
             ))}
           </div>
@@ -68,7 +76,7 @@ export function LiveFeed({ mobileMode = false, isPortrait = true }: LiveFeedProp
       {!effectiveMinimized && (
         <div className="flex-1 overflow-y-auto p-2 space-y-1 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
           {filteredEvents.length === 0 ? (
-            <div className="text-center py-8 text-mc-text-secondary text-sm">No events yet</div>
+            <div className="text-center py-8 text-mc-text-secondary text-sm">{t('liveFeed.noEvents')}</div>
           ) : (
             filteredEvents.map((event) => <EventItem key={event.id} event={event} />)
           )}

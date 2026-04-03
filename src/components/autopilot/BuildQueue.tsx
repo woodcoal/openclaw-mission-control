@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Task } from '@/lib/types';
 
 interface BuildQueueProps {
@@ -8,6 +9,7 @@ interface BuildQueueProps {
 }
 
 export function BuildQueue({ productId }: BuildQueueProps) {
+  const { t } = useTranslation();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -59,11 +61,11 @@ export function BuildQueue({ productId }: BuildQueueProps) {
 
   return (
     <div className="space-y-4">
-      <h3 className="font-semibold text-mc-text">Build Queue</h3>
+      <h3 className="font-semibold text-mc-text">{t('autopilot.buildQueue')}</h3>
       {loading ? (
-        <div className="text-mc-text-secondary animate-pulse">Loading...</div>
+        <div className="text-mc-text-secondary animate-pulse">{t('common.loading')}</div>
       ) : tasks.length === 0 ? (
-        <div className="text-center py-12 text-mc-text-secondary">No tasks in build queue. Approve some ideas first!</div>
+        <div className="text-center py-12 text-mc-text-secondary">{t('autopilot.noBuildQueue')}</div>
       ) : (
         <div className="space-y-2">
           {tasks.map(task => (

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, AlertTriangle, Activity, Clock, Filter, RefreshCw } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Agent, Event, Task, Workspace } from '@/lib/types';
 
 type ActivityFilter = 'all' | 'working' | 'blocked' | 'idle';
@@ -13,6 +14,7 @@ interface AgentActivityDashboardProps {
 }
 
 export function AgentActivityDashboard({ workspace }: AgentActivityDashboardProps) {
+  const { t } = useTranslation();
   const [agents, setAgents] = useState<Agent[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
@@ -192,7 +194,7 @@ export function AgentActivityDashboard({ workspace }: AgentActivityDashboardProp
       <div className="min-h-screen bg-mc-bg flex items-center justify-center">
         <div className="text-center">
           <div className="text-4xl mb-3 animate-pulse">🦞</div>
-          <p className="text-mc-text-secondary">Loading activity dashboard...</p>
+          <p className="text-mc-text-secondary">{t('activity.loading')}</p>
         </div>
       </div>
     );
@@ -207,9 +209,9 @@ export function AgentActivityDashboard({ workspace }: AgentActivityDashboardProp
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-semibold truncate">Agent Activity Dashboard</h1>
+              <h1 className="text-lg sm:text-xl font-semibold truncate">{t('activity.agentActivityDashboard')}</h1>
               <p className="text-xs sm:text-sm text-mc-text-secondary truncate">
-                {workspace ? `${workspace.icon} ${workspace.name}` : 'All workspaces'} · {sseConnected ? 'Live (SSE)' : 'Polling fallback'}
+                {workspace ? `${workspace.icon} ${workspace.name}` : t('activity.allWorkspaces')} · {sseConnected ? t('activity.liveSSE') : t('activity.pollingFallback')}
               </p>
             </div>
           </div>
@@ -217,7 +219,7 @@ export function AgentActivityDashboard({ workspace }: AgentActivityDashboardProp
           <div className="flex items-center gap-2">
             <div className={`px-2.5 min-h-11 rounded-lg border text-xs flex items-center gap-2 ${sseConnected ? 'text-mc-accent-green border-mc-accent-green/40 bg-mc-accent-green/10' : 'text-mc-accent-yellow border-mc-accent-yellow/40 bg-mc-accent-yellow/10'}`}>
               <RefreshCw className="w-3.5 h-3.5" />
-              {sseConnected ? 'LIVE' : 'FALLBACK'}
+              {sseConnected ? t('activity.live') : t('activity.fallback')}
             </div>
           </div>
         </div>
@@ -225,19 +227,19 @@ export function AgentActivityDashboard({ workspace }: AgentActivityDashboardProp
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
         <section className={`grid ${isPortrait ? 'grid-cols-2' : 'grid-cols-4'} gap-3`}>
-          <MetricCard label="Agents" value={String(agents.length)} />
-          <MetricCard label="Working" value={String(agents.filter((a) => a.status === 'working').length)} />
-          <MetricCard label="Blocked" value={String(blockedAgentIds.size)} />
-          <MetricCard label="Active Tasks" value={String(activeTasks.length)} />
+          <MetricCard label={t('activity.agents')} value={String(agents.length)} />
+          <MetricCard label={t('activity.working')} value={String(agents.filter((a) => a.status === 'working').length)} />
+          <MetricCard label={t('activity.blocked')} value={String(blockedAgentIds.size)} />
+          <MetricCard label={t('activity.activeTasks')} value={String(activeTasks.length)} />
         </section>
 
         <section className="bg-mc-bg-secondary border border-mc-border rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
             <Activity className="w-4 h-4 text-mc-accent" />
-            <h2 className="font-semibold">Now Working</h2>
+            <h2 className="font-semibold">{t('activity.nowWorking')}</h2>
           </div>
           {nowWorking.length === 0 ? (
-            <div className="text-sm text-mc-text-secondary">No agents currently marked as working.</div>
+            <div className="text-sm text-mc-text-secondary">{t('activity.noAgentsWorking')}</div>
           ) : (
             <div className="space-y-2">
               {nowWorking.map(({ agent, currentTask }) => (
@@ -245,7 +247,7 @@ export function AgentActivityDashboard({ workspace }: AgentActivityDashboardProp
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-medium text-sm truncate">{agent.avatar_emoji} {agent.name}</div>
-                      <div className="text-xs text-mc-text-secondary truncate">{currentTask?.title || 'No active task linked'}</div>
+                      <div className="text-xs text-mc-text-secondary truncate">{currentTask?.title || t('activity.noActiveTask')}</div>
                     </div>
                     <div className="text-xs text-mc-text-secondary whitespace-nowrap flex items-center gap-1">
                       <Clock className="w-3 h-3" />
@@ -267,7 +269,7 @@ export function AgentActivityDashboard({ workspace }: AgentActivityDashboardProp
                 onClick={() => setFilter(tab)}
                 className={`min-h-11 px-4 rounded-full border text-sm capitalize ${filter === tab ? 'bg-mc-accent text-mc-bg border-mc-accent' : 'bg-mc-bg-secondary text-mc-text-secondary border-mc-border'}`}
               >
-                {tab}
+                {t(`activity.filter${tab.charAt(0).toUpperCase() + tab.slice(1)}`)}
               </button>
             ))}
           </div>
@@ -286,23 +288,23 @@ export function AgentActivityDashboard({ workspace }: AgentActivityDashboardProp
                     </div>
                     <div className="text-right shrink-0">
                       <span className={`text-xs px-2 py-1 rounded uppercase ${agent.status === 'working' ? 'status-working' : agent.status === 'offline' ? 'status-offline' : 'status-standby'}`}>
-                        {agent.status}
+                        {t(`agent.status.${agent.status}`)}
                       </span>
-                      <div className="text-[11px] text-mc-text-secondary mt-1">Updated {formatDistanceToNow(new Date(agent.updated_at), { addSuffix: true })}</div>
+                      <div className="text-[11px] text-mc-text-secondary mt-1">{t('activity.updated')} {formatDistanceToNow(new Date(agent.updated_at), { addSuffix: true })}</div>
                     </div>
                   </div>
 
                   {isBlocked && (
                     <div className="mb-3 p-2.5 rounded-lg border border-mc-accent-red/30 bg-mc-accent-red/10 text-mc-accent-red text-xs flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4" />
-                      Blocked indicator: waiting in testing/review or offline with assigned work
+                      {t('activity.blockedIndicator')}
                     </div>
                   )}
 
                   <div className="space-y-2">
-                    <div className="text-xs font-medium uppercase text-mc-text-secondary">Timeline</div>
+                    <div className="text-xs font-medium uppercase text-mc-text-secondary">{t('activity.timeline')}</div>
                     {agentTimeline.length === 0 ? (
-                      <div className="text-xs text-mc-text-secondary">No recent activity for this agent.</div>
+                      <div className="text-xs text-mc-text-secondary">{t('activity.noRecentActivity')}</div>
                     ) : (
                       agentTimeline.map((event) => (
                         <div key={event.id} className="rounded-lg border border-mc-border bg-mc-bg px-3 py-2.5 min-h-11">

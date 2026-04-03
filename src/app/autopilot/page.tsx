@@ -4,9 +4,11 @@ import { useState, useEffect } from 'react';
 import { Plus, Rocket, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { HealthBadge } from '@/components/autopilot/HealthBadge';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Product } from '@/lib/types';
 
 export default function AutopilotPage() {
+  const { t } = useTranslation();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [pendingCounts, setPendingCounts] = useState<Record<string, number>>({});
@@ -65,7 +67,7 @@ export default function AutopilotPage() {
       <div className="min-h-screen bg-mc-bg flex items-center justify-center">
         <div className="text-center">
           <div className="text-4xl mb-4 animate-pulse">🚀</div>
-          <p className="text-mc-text-secondary">Loading autopilot...</p>
+          <p className="text-mc-text-secondary">{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -78,18 +80,18 @@ export default function AutopilotPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Rocket className="w-6 h-6 text-mc-accent-cyan" />
-              <h1 className="text-xl font-bold text-mc-text">Product Autopilot</h1>
+              <h1 className="text-xl font-bold text-mc-text">{t('nav.autopilot')}</h1>
             </div>
             <div className="flex items-center gap-2">
               <Link href="/" className="min-h-11 px-4 rounded-lg border border-mc-border bg-mc-bg text-mc-text-secondary hover:text-mc-text hover:bg-mc-bg-tertiary flex items-center gap-2 text-sm">
-                Workspaces
+                {t('nav.workspaces')}
               </Link>
               <Link
                 href="/autopilot/new"
                 className="min-h-11 px-4 rounded-lg bg-mc-accent text-white hover:bg-mc-accent/90 flex items-center gap-2 text-sm font-medium"
               >
                 <Plus className="w-4 h-4" />
-                New Product
+                {t('autopilot.newProduct')}
               </Link>
             </div>
           </div>
@@ -100,17 +102,16 @@ export default function AutopilotPage() {
         {products.length === 0 ? (
           <div className="text-center py-20">
             <div className="text-6xl mb-6">🚀</div>
-            <h2 className="text-2xl font-bold text-mc-text mb-3">No products yet</h2>
+            <h2 className="text-2xl font-bold text-mc-text mb-3">{t('autopilot.noIdeas')}</h2>
             <p className="text-mc-text-secondary mb-8 max-w-md mx-auto">
-              Create your first product to start the autonomous development loop.
-              Agents will research, ideate, and you swipe to decide what gets built.
+              {t('autopilot.noBuildQueue')}
             </p>
             <Link
               href="/autopilot/new"
               className="inline-flex items-center gap-2 px-6 py-3 bg-mc-accent text-white rounded-lg hover:bg-mc-accent/90 font-medium"
             >
               <Plus className="w-5 h-5" />
-              Create First Product
+              {t('autopilot.newProduct')}
             </Link>
           </div>
         ) : (
@@ -138,7 +139,7 @@ export default function AutopilotPage() {
                         product.status === 'paused' ? 'bg-amber-500/20 text-amber-400' :
                         'bg-mc-bg-tertiary text-mc-text-secondary'
                       }`}>
-                        {product.status}
+                        {t(`autopilot.productStatus.${product.status}`)}
                       </span>
                     </div>
                   </div>

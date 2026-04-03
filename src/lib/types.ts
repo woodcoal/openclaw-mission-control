@@ -162,7 +162,10 @@ export interface WorkspaceStats {
   id: string;
   name: string;
   slug: string;
+  description?: string;
   icon: string;
+  created_at?: string;
+  updated_at?: string;
   taskCounts: {
     pending_dispatch: number;
     planning: number;

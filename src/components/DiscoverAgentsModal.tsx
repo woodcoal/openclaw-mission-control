@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { X, Search, Download, Check, AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import { useMissionControl } from '@/lib/store';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { DiscoveredAgent } from '@/lib/types';
 
 interface DiscoverAgentsModalProps {
@@ -11,6 +12,7 @@ interface DiscoverAgentsModalProps {
 }
 
 export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModalProps) {
+  const { t } = useTranslation();
   const { addAgent } = useMissionControl();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -128,10 +130,10 @@ export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModa
           <div>
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <Search className="w-5 h-5 text-mc-accent" />
-              Discover Gateway Agents
+              {t('agent.discover.title')}
             </h2>
             <p className="text-sm text-mc-text-secondary mt-1">
-              Import existing agents from the OpenClaw Gateway
+              {t('agent.discover.subtitle')}
             </p>
           </div>
           <button
@@ -147,7 +149,7 @@ export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModa
           {loading && (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="w-6 h-6 animate-spin text-mc-accent mr-3" />
-              <span className="text-mc-text-secondary">Discovering agents from Gateway...</span>
+              <span className="text-mc-text-secondary">{t('agent.discover.loading')}</span>
             </div>
           )}
 
@@ -162,7 +164,7 @@ export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModa
             <div className="flex items-center gap-3 p-4 bg-green-500/10 border border-green-500/20 rounded-lg mb-4">
               <Check className="w-5 h-5 text-green-400 flex-shrink-0" />
               <span className="text-sm text-green-400">
-                Imported {importResult.imported} agent{importResult.imported !== 1 ? 's' : ''}
+                {t('agent.discover.imported', { n: importResult.imported })}
                 {importResult.skipped > 0 && ` (${importResult.skipped} skipped)`}
               </span>
             </div>
@@ -170,8 +172,8 @@ export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModa
 
           {!loading && !error && agents.length === 0 && (
             <div className="text-center py-12 text-mc-text-secondary">
-              <p>No agents found in the Gateway.</p>
-              <p className="text-sm mt-2">Make sure the OpenClaw Gateway is running and has agents configured.</p>
+              <p>{t('agent.discover.noAgents')}</p>
+              <p className="text-sm mt-2">{t('agent.discover.noAgentsHelp')}</p>
             </div>
           )}
 
@@ -180,7 +182,7 @@ export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModa
               {/* Selection controls */}
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="text-sm text-mc-text-secondary">
-                  {agents.length} agent{agents.length !== 1 ? 's' : ''} found
+                  {t('agent.discover.agentsFound', { n: agents.length })}
                   {availableCount < agents.length && ` · ${agents.length - availableCount} already imported`}
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -189,7 +191,7 @@ export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModa
                     className="min-h-11 flex items-center gap-1 px-3 py-2 text-xs text-mc-text-secondary hover:text-mc-text hover:bg-mc-bg-tertiary rounded"
                   >
                     <RefreshCw className="w-3 h-3" />
-                    Refresh
+                    {t('agent.discover.refresh')}
                   </button>
                   {availableCount > 0 && (
                     <>
@@ -197,13 +199,13 @@ export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModa
                         onClick={selectAllAvailable}
                         className="min-h-11 px-3 py-2 text-xs text-mc-accent hover:bg-mc-accent/10 rounded"
                       >
-                        Select All
+                        {t('agent.discover.selectAll')}
                       </button>
                       <button
                         onClick={deselectAll}
                         className="min-h-11 px-3 py-2 text-xs text-mc-text-secondary hover:bg-mc-bg-tertiary rounded"
                       >
-                        Deselect All
+                        {t('agent.discover.deselectAll')}
                       </button>
                     </>
                   )}
@@ -252,14 +254,14 @@ export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModa
                           <span className="font-medium text-sm truncate">{agent.name}</span>
                           {isImported && (
                             <span className="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">
-                              Imported
+                              {t('agent.discover.importedBadge')}
                             </span>
                           )}
                         </div>
                         <div className="flex items-center gap-3 text-xs text-mc-text-secondary mt-0.5">
-                          {agent.model && <span>Model: {agent.model}</span>}
-                          {agent.channel && <span>Channel: {agent.channel}</span>}
-                          {agent.status && <span>Status: {agent.status}</span>}
+                          {agent.model && <span>{t('agent.discover.model')}: {agent.model}</span>}
+                          {agent.channel && <span>{t('agent.discover.channel')}: {agent.channel}</span>}
+                          {agent.status && <span>{t('agent.discover.status')}: {agent.status}</span>}
                           <span className="text-mc-text-secondary/60">ID: {agent.id}</span>
                         </div>
                       </div>
@@ -274,14 +276,16 @@ export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModa
         {/* Footer */}
         <div className="flex items-center justify-between p-4 border-t border-mc-border">
           <span className="text-sm text-mc-text-secondary">
-            {selectedIds.size > 0 ? `${selectedIds.size} selected` : 'Select agents to import'}
+            {selectedIds.size > 0 
+              ? t('agent.discover.selectedCount', { n: selectedIds.size })
+              : t('agent.discover.selectAgentsToImport') || 'Select agents to import'}
           </span>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={onClose}
               className="min-h-11 px-4 py-2 text-sm text-mc-text-secondary hover:text-mc-text"
             >
-              {importResult ? 'Done' : 'Cancel'}
+              {importResult ? t('common.done') : t('common.cancel')}
             </button>
             <button
               onClick={handleImport}
@@ -291,12 +295,12 @@ export function DiscoverAgentsModal({ onClose, workspaceId }: DiscoverAgentsModa
               {importing ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Importing...
+                  {t('agent.discover.importing')}
                 </>
               ) : (
                 <>
                   <Download className="w-4 h-4" />
-                  Import {selectedIds.size > 0 ? `(${selectedIds.size})` : ''}
+                  {t('agent.discover.import', { n: selectedIds.size })}
                 </>
               )}
             </button>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { IdeaCard } from './IdeaCard';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Idea } from '@/lib/types';
 
 interface IdeasListProps {
@@ -9,6 +10,7 @@ interface IdeasListProps {
 }
 
 export function IdeasList({ productId }: IdeasListProps) {
+  const { t } = useTranslation();
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
@@ -42,7 +44,7 @@ export function IdeasList({ productId }: IdeasListProps) {
           className="bg-mc-bg-tertiary border border-mc-border rounded-lg px-3 py-2 text-sm text-mc-text"
         >
           {statuses.map(s => (
-            <option key={s} value={s}>{s || 'All statuses'}</option>
+            <option key={s} value={s}>{s || t('autopilot.allStatuses')}</option>
           ))}
         </select>
         <select
@@ -51,16 +53,16 @@ export function IdeasList({ productId }: IdeasListProps) {
           className="bg-mc-bg-tertiary border border-mc-border rounded-lg px-3 py-2 text-sm text-mc-text"
         >
           {categories.map(c => (
-            <option key={c} value={c}>{c || 'All categories'}</option>
+            <option key={c} value={c}>{c || t('autopilot.allCategories')}</option>
           ))}
         </select>
-        <span className="text-sm text-mc-text-secondary self-center">{ideas.length} ideas</span>
+        <span className="text-sm text-mc-text-secondary self-center">{t('autopilot.ideasCount', { n: ideas.length })}</span>
       </div>
 
       {loading ? (
-        <div className="text-mc-text-secondary animate-pulse py-8 text-center">Loading ideas...</div>
+        <div className="text-mc-text-secondary animate-pulse py-8 text-center">{t('autopilot.loadingIdeas')}</div>
       ) : ideas.length === 0 ? (
-        <div className="text-center py-12 text-mc-text-secondary">No ideas found</div>
+        <div className="text-center py-12 text-mc-text-secondary">{t('autopilot.noIdeas')}</div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {ideas.map(idea => (

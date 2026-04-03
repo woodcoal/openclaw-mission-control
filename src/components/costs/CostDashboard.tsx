@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { CostCapManager } from './CostCapManager';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface CostOverview {
   today: number;
@@ -37,6 +38,7 @@ interface ProductCaps {
 }
 
 export function CostDashboard({ productId, workspaceId = 'default' }: CostDashboardProps) {
+  const { t } = useTranslation();
   const [overview, setOverview] = useState<CostOverview | null>(null);
   const [breakdown, setBreakdown] = useState<CostBreakdown | null>(null);
   const [loading, setLoading] = useState(true);
@@ -113,7 +115,7 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
   };
 
   if (loading) {
-    return <div className="text-mc-text-secondary animate-pulse">Loading costs...</div>;
+    return <div className="text-mc-text-secondary animate-pulse">{t('cost.loading')}</div>;
   }
 
   return (
@@ -122,10 +124,10 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
       {overview && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { label: 'Today', value: overview.today },
-            { label: 'This Week', value: overview.this_week },
-            { label: 'This Month', value: overview.this_month },
-            { label: 'All Time', value: overview.total },
+            { label: t('cost.today'), value: overview.today },
+            { label: t('cost.thisWeek'), value: overview.this_week },
+            { label: t('cost.thisMonth'), value: overview.this_month },
+            { label: t('cost.allTime'), value: overview.total },
           ].map(item => (
             <div key={item.label} className="bg-mc-bg-secondary border border-mc-border rounded-lg p-4">
               <div className="text-xs text-mc-text-secondary uppercase mb-1">{item.label}</div>
@@ -138,7 +140,7 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
       {/* Breakdown by category */}
       {breakdown && breakdown.by_event_type.length > 0 && (
         <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-5">
-          <h3 className="font-semibold text-mc-text mb-4">Cost by Category</h3>
+          <h3 className="font-semibold text-mc-text mb-4">{t('cost.byCategory')}</h3>
           <div className="space-y-3">
             {breakdown.by_event_type.map(item => {
               const maxTotal = Math.max(...breakdown.by_event_type.map(i => i.total));
@@ -166,19 +168,19 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
       {breakdown?.per_feature && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-4">
-            <div className="text-xs text-mc-text-secondary mb-1">Avg Cost / Idea</div>
+            <div className="text-xs text-mc-text-secondary mb-1">{t('cost.avgCostIdea')}</div>
             <div className="text-lg font-bold text-mc-text">{formatUsd(breakdown.per_feature.avg_cost_per_idea)}</div>
           </div>
           <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-4">
-            <div className="text-xs text-mc-text-secondary mb-1">Avg Cost / Feature</div>
+            <div className="text-xs text-mc-text-secondary mb-1">{t('cost.avgCostFeature')}</div>
             <div className="text-lg font-bold text-mc-text">{formatUsd(breakdown.per_feature.avg_cost_per_shipped_feature)}</div>
           </div>
           <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-4">
-            <div className="text-xs text-mc-text-secondary mb-1">Total Ideas Cost</div>
+            <div className="text-xs text-mc-text-secondary mb-1">{t('cost.totalIdeasCost')}</div>
             <div className="text-lg font-bold text-mc-text">{formatUsd(breakdown.per_feature.total_ideas_cost)}</div>
           </div>
           <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-4">
-            <div className="text-xs text-mc-text-secondary mb-1">Total Build Cost</div>
+            <div className="text-xs text-mc-text-secondary mb-1">{t('cost.totalBuildCost')}</div>
             <div className="text-lg font-bold text-mc-text">{formatUsd(breakdown.per_feature.total_build_cost)}</div>
           </div>
         </div>
@@ -187,11 +189,11 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
       {/* Per-product cost caps */}
       {productId && (
         <div className="bg-mc-bg-secondary border border-mc-border rounded-lg p-5 space-y-4">
-          <h3 className="font-semibold text-mc-text">Product Cost Caps</h3>
+          <h3 className="font-semibold text-mc-text">{t('cost.productCaps')}</h3>
 
           {capExceeded && (
             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm text-amber-300">
-              Monthly budget reached — tasks will queue instead of auto-dispatching
+              {t('cost.budgetReached')}
             </div>
           )}
 
@@ -199,7 +201,7 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
           {productCaps.cost_cap_monthly && overview && (
             <div>
               <div className="flex justify-between text-xs text-mc-text-secondary mb-1">
-                <span>Monthly spend</span>
+                <span>{t('cost.monthlySpend')}</span>
                 <span>{formatUsd(overview.this_month)} / {formatUsd(productCaps.cost_cap_monthly)}</span>
               </div>
               <div className="h-2 bg-mc-bg-tertiary rounded overflow-hidden">
@@ -213,7 +215,7 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-mc-text-secondary mb-1">Per-task cap ($)</label>
+              <label className="block text-xs text-mc-text-secondary mb-1">{t('cost.perTaskCap')}</label>
               <input
                 type="number"
                 min="0"
@@ -221,11 +223,11 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
                 value={productCaps.cost_cap_per_task ?? ''}
                 onChange={e => setProductCaps(c => ({ ...c, cost_cap_per_task: e.target.value ? Number(e.target.value) : null }))}
                 className="w-full bg-mc-bg-tertiary border border-mc-border rounded-lg px-3 py-2 text-mc-text text-sm focus:outline-none focus:border-mc-accent"
-                placeholder="No limit"
+                placeholder={t('autopilot.noLimitPlaceholder')}
               />
             </div>
             <div>
-              <label className="block text-xs text-mc-text-secondary mb-1">Monthly cap ($)</label>
+              <label className="block text-xs text-mc-text-secondary mb-1">{t('cost.monthlyCap')}</label>
               <input
                 type="number"
                 min="0"
@@ -233,7 +235,7 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
                 value={productCaps.cost_cap_monthly ?? ''}
                 onChange={e => setProductCaps(c => ({ ...c, cost_cap_monthly: e.target.value ? Number(e.target.value) : null }))}
                 className="w-full bg-mc-bg-tertiary border border-mc-border rounded-lg px-3 py-2 text-mc-text text-sm focus:outline-none focus:border-mc-accent"
-                placeholder="No limit"
+                placeholder={t('autopilot.noLimitPlaceholder')}
               />
             </div>
           </div>
@@ -242,7 +244,7 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
             disabled={savingCaps}
             className="text-sm px-4 py-2 bg-mc-accent text-white rounded-lg hover:bg-mc-accent/90 disabled:opacity-50"
           >
-            {savingCaps ? 'Saving...' : 'Save Caps'}
+            {savingCaps ? t('cost.saving') : t('cost.saveCaps')}
           </button>
         </div>
       )}
@@ -253,7 +255,7 @@ export function CostDashboard({ productId, workspaceId = 'default' }: CostDashbo
           onClick={() => setShowCaps(!showCaps)}
           className="text-sm text-mc-accent hover:text-mc-accent/80 mb-3"
         >
-          {showCaps ? 'Hide' : 'Manage'} Cost Caps
+          {showCaps ? t('cost.hideCaps') : t('cost.manageCaps')}
         </button>
         {showCaps && <CostCapManager workspaceId={workspaceId} productId={productId} />}
       </div>

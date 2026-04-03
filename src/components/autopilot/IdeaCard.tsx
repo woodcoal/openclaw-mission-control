@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Tag, AlertTriangle, Lightbulb, Code2, Target, DollarSign, Copy } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Idea } from '@/lib/types';
 
 interface IdeaCardProps {
@@ -33,6 +34,7 @@ const complexityColors: Record<string, string> = {
 };
 
 export function IdeaCard({ idea, onAction, showActions = true, compact = false }: IdeaCardProps) {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const toggle = (section: string) => {
@@ -76,14 +78,14 @@ export function IdeaCard({ idea, onAction, showActions = true, compact = false }
           {idea.impact_score && (
             <div className="flex items-center gap-1.5">
               <Target className="w-3.5 h-3.5 text-mc-accent-cyan" />
-              <span className="text-mc-text-secondary">Impact:</span>
+              <span className="text-mc-text-secondary">{t('autopilot.impact')}</span>
               <span className="font-semibold text-mc-text">{idea.impact_score.toFixed(1)}</span>
             </div>
           )}
           {idea.feasibility_score && (
             <div className="flex items-center gap-1.5">
               <Code2 className="w-3.5 h-3.5 text-mc-accent-green" />
-              <span className="text-mc-text-secondary">Feasibility:</span>
+              <span className="text-mc-text-secondary">{t('autopilot.feasibility')}</span>
               <span className="font-semibold text-mc-text">{idea.feasibility_score.toFixed(1)}</span>
             </div>
           )}

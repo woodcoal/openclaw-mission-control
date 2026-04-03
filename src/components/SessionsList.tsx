@@ -7,6 +7,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Bot, CheckCircle, Circle, XCircle, Trash2, Check } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface SessionWithAgent {
   id: string;
@@ -28,6 +29,7 @@ interface SessionsListProps {
 }
 
 export function SessionsList({ taskId }: SessionsListProps) {
+  const { t } = useTranslation();
   const [sessions, setSessions] = useState<SessionWithAgent[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -125,7 +127,7 @@ export function SessionsList({ taskId }: SessionsListProps) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="text-mc-text-secondary">Loading sessions...</div>
+        <div className="text-mc-text-secondary">{t('chat.loadingSessions')}</div>
       </div>
     );
   }
@@ -134,7 +136,7 @@ export function SessionsList({ taskId }: SessionsListProps) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-mc-text-secondary">
         <div className="text-4xl mb-2">🤖</div>
-        <p>No sub-agent sessions yet</p>
+        <p>{t('chat.noSubAgentSessions')}</p>
       </div>
     );
   }
@@ -161,7 +163,7 @@ export function SessionsList({ taskId }: SessionsListProps) {
             <div className="flex items-center gap-2 mb-1">
               {getStatusIcon(session.status)}
               <span className="font-medium text-mc-text">
-                {session.agent_name || 'Sub-Agent'}
+                {session.agent_name || t('chat.subAgent')}
               </span>
               <span className="text-xs text-mc-text-secondary capitalize">
                 {session.status}
@@ -176,16 +178,16 @@ export function SessionsList({ taskId }: SessionsListProps) {
             {/* Duration and timestamps */}
             <div className="flex items-center gap-3 text-xs text-mc-text-secondary">
               <span>
-                Duration: {formatDuration(session.created_at, session.ended_at)}
+                {t('chat.duration')}: {formatDuration(session.created_at, session.ended_at)}
               </span>
               <span>•</span>
-              <span>Started {formatTimestamp(session.created_at)}</span>
+              <span>{t('chat.started')} {formatTimestamp(session.created_at)}</span>
             </div>
 
             {/* Channel */}
             {session.channel && (
               <div className="mt-2 text-xs text-mc-text-secondary">
-                Channel: <span className="font-mono">{session.channel}</span>
+                {t('chat.channel')}: <span className="font-mono">{session.channel}</span>
               </div>
             )}
           </div>

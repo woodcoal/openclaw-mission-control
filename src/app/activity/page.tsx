@@ -3,9 +3,11 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Activity, ArrowRight } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Workspace } from '@/lib/types';
 
 export default function ActivityPickerPage() {
+  const { t } = useTranslation();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [loading, setLoading] = useState(true);
   const [taskCounts, setTaskCounts] = useState<Record<string, { active: number; total: number }>>({});
@@ -49,7 +51,7 @@ export default function ActivityPickerPage() {
       <div className="min-h-screen bg-mc-bg flex items-center justify-center">
         <div className="text-center">
           <Activity className="w-8 h-8 text-mc-accent mx-auto mb-3 animate-pulse" />
-          <p className="text-mc-text-secondary">Loading workspaces...</p>
+          <p className="text-mc-text-secondary">{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -65,7 +67,7 @@ export default function ActivityPickerPage() {
                 <ArrowLeft className="w-5 h-5" />
               </Link>
               <Activity className="w-6 h-6 text-mc-accent" />
-              <h1 className="text-xl font-bold text-mc-text">Activity Dashboards</h1>
+              <h1 className="text-xl font-bold text-mc-text">{t('activity.dashboards')}</h1>
             </div>
           </div>
         </div>
@@ -75,8 +77,8 @@ export default function ActivityPickerPage() {
         {workspaces.length === 0 ? (
           <div className="text-center py-20">
             <Activity className="w-12 h-12 text-mc-text-secondary mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-mc-text mb-2">No workspaces</h2>
-            <p className="text-mc-text-secondary">Create a workspace to see agent activity.</p>
+            <h2 className="text-xl font-bold text-mc-text mb-2">{t('workspace.noWorkspaces')}</h2>
+            <p className="text-mc-text-secondary">{t('activity.noWorkspacesHint')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -102,10 +104,10 @@ export default function ActivityPickerPage() {
                       {counts.active > 0 && (
                         <span className="flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
-                          {counts.active} active
+                          {counts.active} {t('agent.active').toLowerCase()}
                         </span>
                       )}
-                      <span>{counts.total} total tasks</span>
+                      <span>{counts.total} {t('workspace.tasks').toLowerCase()}</span>
                     </div>
                   )}
                 </Link>
